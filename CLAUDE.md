@@ -40,4 +40,3 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 - ポートは `127.0.0.1` にだけ開ける (同じネットワークのほかの端末から見えないようにするため)
 - 永続データはコンテナ内の `/data` (`lgtm-data` ボリューム) に置く
 - 作業用の一時ファイルは `tmp/` に置く (git の対象外)
-- コミットメッセージは `feat:` `chore:` などの接頭辞 + 日本語で書く
