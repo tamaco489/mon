@@ -1,0 +1,100 @@
+# Documentation index
+
+[English](./README.md) | [日本語](./README.ja.md)
+
+## About this repository
+
+A sandbox for receiving Claude Code telemetry locally and visualizing it in Grafana.
+
+Claude Code can send metrics, logs (events) and traces in the OpenTelemetry format. This repository runs everything needed to receive, store and display them in a single container.
+
+```text
+Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
+```
+
+References:
+
+- [Claude Code monitoring (official)](https://code.claude.com/docs/en/monitoring-usage)
+- [grafana/otel-lgtm (GitHub)](https://github.com/grafana/docker-otel-lgtm)
+
+This is currently phase 1, which runs entirely on one MacBook. Phase 2 will move it to a dedicated machine.
+
+## Goals
+
+- **Understand usage**: view cost, tokens and session counts per day, model and repository
+- **Notice waste**: view how well the cache works, tool failure rates and durations, and API errors
+- **Check that the numbers are right**: compare the dashboard values with what actually happened in the sessions
+
+## Out of scope
+
+- Use by several people or from several machines. Ports are open only on `127.0.0.1`
+- Long-term storage and backups
+- Checking bills. The cost shown is an estimate calculated by Claude Code and may differ from the actual charge
+
+## Tools
+
+The container image is pinned in `compose.yaml`. The others are not pinned; the versions shown are the ones confirmed to work.
+
+| Tool              | Version | Used for                                                                         |
+| ----------------- | ------- | -------------------------------------------------------------------------------- |
+| Claude Code       | 2.1.346 | The source of the telemetry                                                      |
+| Docker            | 29.8.2  | Running the container                                                            |
+| Docker Compose    | 5.5.0   | Defining the container (`compose.yaml`)                                          |
+| grafana/otel-lgtm | 0.43.0  | The image containing the Collector, Prometheus, Loki, Tempo and Grafana (pinned) |
+| just              | 1.46.0  | Task recipes (`just up`, `just down`, ...; run `just` alone to list them)        |
+
+## Usage
+
+### 1. Start the container
+
+```sh
+just up
+```
+
+Grafana opens at <http://localhost:3000>. The initial username and password are both `admin`.
+
+Use `just down` to stop it. The data stays in the `lgtm-data` volume. Be careful with `docker compose down -v`, which deletes the data as well.
+
+### 2. Send telemetry from Claude Code
+
+Add the following to `env` in `~/.claude/settings.json`. Telemetry from all of your projects will then be sent.
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_TRACES_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "grpc",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:4317",
+    "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE": "cumulative",
+    "OTEL_LOG_TOOL_DETAILS": "1",
+    "OTEL_METRICS_INCLUDE_REPOSITORY": "true"
+  }
+}
+```
+
+The settings take effect the next time Claude Code starts.
+
+> [!WARNING]
+> The telemetry contains your email address and account IDs. With `OTEL_LOG_TOOL_DETAILS` enabled, what is passed to tools, such as the commands that were run, is sent as well. Take care when publishing screenshots or data.
+
+### 3. View the dashboard
+
+Open "Claude Code の利用状況" (Claude Code usage) from Dashboards in Grafana. The dashboard itself is in Japanese.
+
+| Section              | What it shows                                                          |
+| -------------------- | ---------------------------------------------------------------------- |
+| Overview             | Cost, tokens, cache rate, session count, tool failure rate, API errors |
+| Cost                 | Daily cost by model, cost by repository                                |
+| Tokens               | Daily tokens by type, tokens by model                                  |
+| Sessions and time    | Daily session count, active time                                       |
+| Tools and API errors | Failure rate and duration per tool, API errors by status               |
+
+The dashboard cannot be saved from the Grafana UI. To change it, edit `dashboards/claude-code.json`; changes appear within seconds. If they do not, run `just restart`.
+
+## Documents
+
+There are no individual documents yet. They will be listed here as they are added.
