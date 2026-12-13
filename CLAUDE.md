@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 概要
 
-Claude Code のテレメトリーを OTLP で受けて可視化するための検証環境。現在は第 1 段階で、MacBook のローカルで試している。アプリケーションコードはなく、実体は `compose.yaml` と操作用の `justfile` だけ (ビルド・lint・テストはない)。
+Claude Code のテレメトリーを OTLP で受けて可視化するための検証環境。現在は第 1 段階で、MacBook のローカルで試している。アプリケーションコードはなく、実体は `compose.yaml`、操作用の `justfile`、Grafana のダッシュボード (`dashboards/`) だけ (ビルド・lint・テストはない)。
 
 ## コマンド
 
@@ -34,11 +34,19 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 
 送信側 (Claude Code) の設定はこのリポジトリには含まれていない。
 
+### ダッシュボード
+
+`dashboards/` をコンテナに読み取り専用でマウントし、`provider.yaml` の設定で Grafana が JSON を読み込む。画面からは保存できないので、`dashboards/claude-code.json` を直接編集する (数秒で反映される)。
+
+- コスト、トークン、セッション数は、メトリクスではなく Loki のイベント (`api_request`、`user_prompt`) から数える。`increase()` は新しい系列の最初の値を数えないため、短いセッションの分が 0 になる
+- 日ごとの集計は、`label_format` で日本時間の日付を作って分ける。Loki の `step` で区切ると、UTC の 0 時 (日本時間の 9 時) で切れる
+
 ## 守ること
 
 - イメージに `latest` は使わず、版を固定する
 - ポートは `127.0.0.1` にだけ開ける (同じネットワークのほかの端末から見えないようにするため)
 - 永続データはコンテナ内の `/data` (`lgtm-data` ボリューム) に置く
+- テレメトリーには `user_email` やアカウント ID が付く。リポジトリは公開なので、JSON やスクリーンショットに含めない
 - 作業用の一時ファイルは `tmp/` に置く (git の対象外)
 
 ## GitHub の運用 (gh-flow)
