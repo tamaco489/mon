@@ -18,7 +18,8 @@ services:
       - lgtm-data:/data
       # ダッシュボードの JSON と、それを読み込む設定
       - ./dashboards:/etc/telemetry-lab/dashboards:ro
-      - ./dashboards/provider.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/telemetry-lab.yaml:ro
+      # イメージに付属する JVM と RED Metrics のダッシュボードを読み込まないよう、付属の設定を置き換える
+      - ./dashboards/provider.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/grafana-dashboards.yaml:ro
     restart: unless-stopped
 
 volumes:
