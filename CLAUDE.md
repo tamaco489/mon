@@ -4,24 +4,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 概要
 
-Claude Code のテレメトリーを OTLP で受けて可視化するための検証環境。現在は第 1 段階で、MacBook のローカルで試している。アプリケーションコードはなく、実体は `compose.yaml`、操作用の `justfile`、Grafana のダッシュボード (`dashboards/`) だけ (ビルド・lint・テストはない)。
+Claude Code のテレメトリーを OTLP で受けて可視化するための検証環境。現在は第 1 段階で MacBook のローカルで試している。アプリケーションコードはなく実体は `compose.yaml`、操作用の `justfile`、Grafana のダッシュボード (`dashboards/`) だけ (ビルド・lint・テストはない)。
 
 ## コマンド
 
 ```sh
 just          # レシピの一覧
 just check    # compose.yaml の構文チェック
-just up       # 起動し、healthy になるまで待つ (compose.yaml の変更もこれで反映)
+just up       # 起動して healthy になるまで待つ (compose.yaml の変更もこれで反映)
 just logs     # ログを追う
 just restart  # 再起動 (compose.yaml の変更は反映されない)
 just down     # 停止 (データは残る)
 ```
 
-`docker compose down -v` は `lgtm-data` ボリュームごと蓄積データを消すので、明示的に頼まれたときだけ使う。
+`docker compose down -v` は `lgtm-data` ボリュームごと蓄積データを消すので明示的に頼まれたときだけ使う。
 
 ## 構成
 
-`grafana/otel-lgtm` の 1 コンテナ (`telemetry-lab-lgtm`) に、Collector、Prometheus (メトリクス)、Loki (ログ)、Tempo (トレース)、Grafana がすべて入っている。
+`grafana/otel-lgtm` の 1 コンテナ (`telemetry-lab-lgtm`) に Collector、Prometheus (メトリクス)、Loki (ログ)、Tempo (トレース)、Grafana がすべて入っている。
 
 ```text
 Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
@@ -33,13 +33,13 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 | 4318   | OTLP HTTP                            |
 | 3000   | Grafana (<http://localhost:3000>)    |
 
-送信側 (Claude Code) の設定は `~/.claude/settings.json` の `env` にあり、このリポジトリには含まれていない。
+送信側 (Claude Code) の設定は `~/.claude/settings.json` の `env` にある。このリポジトリには含まれていない。
 
-`dashboards/` はコンテナに読み取り専用でマウントし、`provider.yaml` の設定で Grafana が JSON を読み込む。
+`dashboards/` はコンテナに読み取り専用でマウントする。`provider.yaml` の設定で Grafana が JSON を読み込む。
 
 ## 規約の場所
 
-規約は `.claude/rules/` にあり、すべて読み込まれる。**このファイルには規約を再掲しない。**
+規約は `.claude/rules/` にあってすべて読み込まれる。**このファイルには規約を再掲しない。**
 
 | ファイル                                  | 内容                                        |
 | ----------------------------------------- | ------------------------------------------- |
@@ -49,18 +49,19 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 | `.claude/rules/docs/documents.md`         | `docs/` の文書の書き方 (日英の両方を揃える) |
 | `.claude/rules/github/labels.md`          | ラベルの一覧                                |
 | `.claude/rules/verification/telemetry.md` | テレメトリーの数字の確かめ方                |
+| `.claude/rules/writing/japanese.md`       | 日本語の書き方 (読点と句点)                 |
 
-`docs/` は規約ではなく、現状の説明を持つ ([docs/README.ja.md](docs/README.ja.md) に目的、使い方、送信側の設定がある)。**構成を変えたら、英語と日本語の両方を一緒に更新する。**
+`docs/` は規約ではなく現状の説明を持つ ([docs/README.ja.md](docs/README.ja.md) に目的、使い方、送信側の設定がある)。**構成を変えたら英語と日本語の両方を一緒に更新する。**
 
 ## 守ること
 
-- イメージに `latest` は使わず、版を固定する。
+- イメージに `latest` は使わず版を固定する。
 - ポートは `127.0.0.1` にだけ開ける (同じネットワークのほかの端末から見えないようにするため)。
 - 永続データはコンテナ内の `/data` (`lgtm-data` ボリューム) に置く。
-- テレメトリーには `user_email` やアカウント ID が付く。リポジトリは公開なので、JSON やスクリーンショットに含めない。
+- テレメトリーには `user_email` やアカウント ID が付く。リポジトリは公開なので JSON やスクリーンショットに含めない。
 - 作業用の一時ファイルは `tmp/` に置く (git の対象外)。
 - `main` へ直接コミット・push しない。
-- コミットと push は、ユーザーの承認を得てから行う。ファイルの修正の承認を、コミットの承認とみなさない。
+- コミットと push はユーザーの承認を得てから行う。ファイルの修正の承認をコミットの承認とみなさない。
 
 ## GitHub の運用 (gh-flow)
 
