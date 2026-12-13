@@ -731,13 +731,594 @@
       }
     },
     {
+      "id": 29,
+      "type": "row",
+      "title": "effort",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 30,
+      "type": "barchart",
+      "title": "日ごとの effort (依頼数)",
+      "description": "effort の切り替えがどれかに偏っていないかが分かる。\n\nメインの会話の依頼を effort ごとに数える。日付は日本時間。使わなかった日は表示されない。",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "count by (day, effort) (sum by (day, effort, prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "low"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "medium"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "light-blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "high"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "xhigh"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "max"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "day",
+        "stacking": "normal",
+        "orientation": "auto",
+        "showValue": "never",
+        "barWidth": 0.7,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "rowField": "day",
+            "columnField": "effort",
+            "valueField": "Value #A",
+            "emptyValue": "zero"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^day\\\\effort$",
+            "renamePattern": "day"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "day": 0,
+              "low": 1,
+              "medium": 2,
+              "high": 3,
+              "xhigh": 4,
+              "max": 5
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "day"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "type": "table",
+      "title": "effort ごとの集計",
+      "description": "effort を下げた依頼が軽く済んでいるかが分かる。\n\nメインの会話の分だけを数える。サブエージェントや自動の処理は含まない。平均は依頼 1 件あたり。",
+      "gridPos": {
+        "x": 12,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "count by (effort, order) (sum by (effort, order, prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (effort, order) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` | unwrap cost_usd [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (effort, order) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` | unwrap cost_usd [$__range])) / count by (effort, order) (sum by (effort, order, prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (effort, order) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` [$__range])) / count by (effort, order) (sum by (effort, order, prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "effort"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "low": {
+                        "color": "green"
+                      },
+                      "medium": {
+                        "color": "light-blue"
+                      },
+                      "high": {
+                        "color": "yellow"
+                      },
+                      "xhigh": {
+                        "color": "purple"
+                      },
+                      "max": {
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "コスト"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "依頼数"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "平均コスト"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "平均の API 回数"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "order"
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "order": true
+            },
+            "renameByName": {
+              "effort": "effort",
+              "Value #A": "依頼数",
+              "Value #B": "コスト",
+              "Value #C": "平均コスト",
+              "Value #D": "平均の API 回数"
+            },
+            "indexByName": {
+              "effort": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "type": "table",
+      "title": "依頼ごとの effort (新しい順に 50 件)",
+      "description": "作業の量に合わない effort の依頼を見つけられる。low なのに回数が多いものや xhigh なのに少ないものを確かめる。\n\n入力の文字数は最初の入力の長さ。本文は記録していない。通知で始まった分も 1 件に数える。切り替えた理由はここには出ない。API の回数とコストはメインの会話の分だけ。ツールの回数はサブエージェントの分も含む。",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (prompt_id, effort, vcs_repository_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" [$__range])) and on (prompt_id) topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (prompt_id, effort, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | unwrap cost_usd [$__range])) and on (prompt_id) topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by (prompt_id) (first_over_time({service_name=\"claude-code\"} | event_name=\"user_prompt\" | vcs_repository_name=~\"$repo\" | unwrap prompt_length [$__range]) by (prompt_id)) and on (prompt_id) topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "(sum by (prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" [$__range])) and on (prompt_id) topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))) or (sum by (prompt_id) (topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))) * 0)",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "effort"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "low": {
+                        "color": "green"
+                      },
+                      "medium": {
+                        "color": "light-blue"
+                      },
+                      "high": {
+                        "color": "yellow"
+                      },
+                      "xhigh": {
+                        "color": "purple"
+                      },
+                      "max": {
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "日時"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "コスト"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "日時",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value #A": "日時",
+              "vcs_repository_name": "リポジトリ",
+              "effort": "effort",
+              "Value #D": "入力の文字数",
+              "Value #B": "API の回数",
+              "Value #E": "ツールの回数",
+              "Value #C": "コスト",
+              "prompt_id": "依頼の ID"
+            },
+            "indexByName": {
+              "Value #A": 0,
+              "vcs_repository_name": 1,
+              "effort": 2,
+              "Value #D": 3,
+              "Value #B": 4,
+              "Value #E": 5,
+              "Value #C": 6,
+              "prompt_id": 7
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 11,
       "type": "row",
       "title": "トークン",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 43,
         "w": 24,
         "h": 1
       },
@@ -750,7 +1331,7 @@
       "description": "増えたのが入力、出力、キャッシュのどれかが分かる。\n\n日付は日本時間。使わなかった日は表示されない。",
       "gridPos": {
         "x": 0,
-        "y": 25,
+        "y": 44,
         "w": 14,
         "h": 9
       },
@@ -861,7 +1442,7 @@
       "description": "モデルの使い分けができているかが分かる。\n\n入力、出力、キャッシュの読み込みと作成の合計。",
       "gridPos": {
         "x": 14,
-        "y": 25,
+        "y": 44,
         "w": 10,
         "h": 9
       },
@@ -921,7 +1502,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 34,
+        "y": 53,
         "w": 24,
         "h": 1
       },
@@ -934,7 +1515,7 @@
       "description": "会話が長くなりすぎていないかが分かる。`/clear` や `/compact` を使う目安になる。\n\nその日にメインの会話が 1 回の API リクエストで送った最大のトークン数 (キャッシュを含む)。日付は日本時間。",
       "gridPos": {
         "x": 0,
-        "y": 35,
+        "y": 54,
         "w": 12,
         "h": 8
       },
@@ -1013,7 +1594,7 @@
       "description": "自動の圧縮が多ければ会話を区切る目安になる。\n\n会話を要約してコンテキストを小さくした回数。manual は `/compact` で auto は自動。日付は日本時間。圧縮がなかった日は表示されない。",
       "gridPos": {
         "x": 12,
-        "y": 35,
+        "y": 54,
         "w": 12,
         "h": 8
       },
@@ -1097,7 +1678,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 43,
+        "y": 62,
         "w": 24,
         "h": 1
       },
@@ -1110,7 +1691,7 @@
       "description": "利用の増減が分かる。\n\nその日にプロンプトを送ったセッションの数。日付は日本時間。使わなかった日は表示されない。",
       "gridPos": {
         "x": 0,
-        "y": 44,
+        "y": 63,
         "w": 12,
         "h": 8
       },
@@ -1189,7 +1770,7 @@
       "description": "少ない入力でどれだけの作業を任せられているかが分かる。\n\nuser はキーボードで操作していた時間 (文章の入力など)。cli は Claude が応答の生成やツールの実行をしていた時間。放置していた時間は含まない。表示期間より前に始まったセッションは推定のため少しずれる。",
       "gridPos": {
         "x": 12,
-        "y": 44,
+        "y": 63,
         "w": 12,
         "h": 8
       },
@@ -1251,7 +1832,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 52,
+        "y": 71,
         "w": 24,
         "h": 1
       },
@@ -1264,7 +1845,7 @@
       "description": "失敗しやすいツールと遅いツールを見つけられる。\n\nMCP のツールは「サーバー名 / ツール名」で表示する。自動モードの判定とフックで止めた実行は数えない (「止められたツール」に表示する)。",
       "gridPos": {
         "x": 0,
-        "y": 53,
+        "y": 72,
         "w": 14,
         "h": 10
       },
@@ -1426,7 +2007,7 @@
       "description": "エラーの原因が利用の上限 (429) か API 側の障害 (5xx) かを見分けられる。\n\nAPI リクエストが失敗した回数をステータスコードごとに数える。",
       "gridPos": {
         "x": 14,
-        "y": 53,
+        "y": 72,
         "w": 10,
         "h": 10
       },
@@ -1488,7 +2069,7 @@
       "description": "よく止められる操作が分かる。許可設定や頼み方の見直しに使える。\n\n実行の前に拒否された回数。理由は自動モードの判定、フック、ユーザー、許可設定のどれか。",
       "gridPos": {
         "x": 0,
-        "y": 63,
+        "y": 82,
         "w": 14,
         "h": 9
       },
@@ -1555,7 +2136,7 @@
       "description": "許可待ちの長いツールが分かる。許可設定の見直しに使える。\n\n実行の許可が決まるまでの時間の合計。自動モードの判定にかかる時間も含む。MCP のツールは「ツール名 (サーバー名)」で表示する。トレースの集計が 24 時間までのため期間は固定。リポジトリの外での作業は含まない。",
       "gridPos": {
         "x": 14,
-        "y": 63,
+        "y": 82,
         "w": 10,
         "h": 9
       },
@@ -1626,7 +2207,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 72,
+        "y": 91,
         "w": 24,
         "h": 1
       },
@@ -1639,7 +2220,7 @@
       "description": "つながらないサーバーと接続の遅いサーバーを見つけられる。\n\n接続の時間は接続できたときの平均。切断にはセッションの終了によるものも含む。",
       "gridPos": {
         "x": 0,
-        "y": 73,
+        "y": 92,
         "w": 24,
         "h": 10
       },
