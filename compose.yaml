@@ -16,6 +16,9 @@ services:
     volumes:
       # 再起動してもデータが消えないようにする
       - lgtm-data:/data
+      # ダッシュボードの JSON と、それを読み込む設定
+      - ./dashboards:/etc/telemetry-lab/dashboards:ro
+      - ./dashboards/provider.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/telemetry-lab.yaml:ro
     restart: unless-stopped
 
 volumes:

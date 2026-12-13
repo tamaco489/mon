@@ -1,0 +1,10 @@
+# Grafana が起動時に読み込むダッシュボードの置き場所
+apiVersion: 1
+
+providers:
+  - name: telemetry-lab
+    type: file
+    # 画面で編集しても保存できないようにし、このリポジトリの JSON を正とする
+    allowUiUpdates: false
+    options:
+      path: /etc/telemetry-lab/dashboards
