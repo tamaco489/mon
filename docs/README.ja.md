@@ -1,0 +1,100 @@
+# ドキュメント一覧
+
+[English](./README.md) | [日本語](./README.ja.md)
+
+## このリポジトリについて
+
+Claude Code のテレメトリーを手元で受け取り、Grafana で可視化するための検証用リポジトリです。
+
+Claude Code はメトリクス、ログ (イベント)、トレースを OpenTelemetry の形式で送れます。このリポジトリでは、それを受け取って保存し、表示するまでの一式を 1 つのコンテナで動かします。
+
+```text
+Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
+```
+
+参考:
+
+- [Claude Code の監視 (公式)](https://code.claude.com/docs/en/monitoring-usage)
+- [grafana/otel-lgtm (GitHub)](https://github.com/grafana/docker-otel-lgtm)
+
+現在は第 1 段階で 1 台の MacBook の中だけで動かしています。第 2 段階では、専用の PC に移す予定です。
+
+## 目的
+
+- **利用状況を知る**: コスト、トークン、セッション数を、日、モデル、リポジトリごとに見る。
+- **無駄に気づく**: キャッシュの効き具合、ツールの失敗率と所要時間、API エラーを見る。
+- **数字の正しさを確かめる**: ダッシュボードの値が、実際のセッションの内容と合うかを照らす。
+
+## 対象外
+
+- 複数人や複数の端末からの利用。ポートは `127.0.0.1` にだけ開けている。
+- 長期の保存とバックアップ。
+- 請求額の確認。表示するコストは Claude Code が計算した見積もりで、実際の請求とは異なることがある。
+
+## 利用ツール
+
+コンテナのイメージは `compose.yaml` で固定しています。それ以外は固定しておらず、動作を確かめたバージョンを書いています。
+
+| ツール            | バージョン | 用途                                                                    |
+| ----------------- | ---------- | ----------------------------------------------------------------------- |
+| Claude Code       | 2.1.346    | テレメトリーの送信元                                                    |
+| Docker            | 29.8.2     | コンテナの実行                                                          |
+| Docker Compose    | 5.5.0      | コンテナの定義 (`compose.yaml`)                                         |
+| grafana/otel-lgtm | 0.43.0     | Collector、Prometheus、Loki、Tempo、Grafana が入ったイメージ (固定)     |
+| just              | 1.46.0     | 作業のレシピ (`just up`、`just down` など。`just` だけで一覧を表示する) |
+
+## 使い方
+
+### 1. コンテナを起動する
+
+```sh
+just up
+```
+
+<http://localhost:3000> で Grafana が開きます。初回のユーザー名とパスワードは、どちらも `admin` です。
+
+止めるときは `just down` を使います。データは `lgtm-data` ボリュームに残ります。`docker compose down -v` はデータごと消すので注意してください。
+
+### 2. Claude Code から送る
+
+`~/.claude/settings.json` の `env` に、次の設定を加えます。すべてのプロジェクトのテレメトリーが送られるようになります。
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_TRACES_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "grpc",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:4317",
+    "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE": "cumulative",
+    "OTEL_LOG_TOOL_DETAILS": "1",
+    "OTEL_METRICS_INCLUDE_REPOSITORY": "true"
+  }
+}
+```
+
+設定は次に起動した Claude Code から有効になります。
+
+> [!WARNING]
+> テレメトリーには、メールアドレスやアカウント ID が含まれます。`OTEL_LOG_TOOL_DETAILS` を有効にすると、実行したコマンドなど、ツールに渡した内容も送られます。スクリーンショットやデータを公開するときは注意してください。
+
+### 3. ダッシュボードを見る
+
+Grafana の Dashboards から「Claude Code の利用状況」を開きます。
+
+| 区分                 | 見られるもの                                                             |
+| -------------------- | ------------------------------------------------------------------------ |
+| 概要                 | コスト、トークン、キャッシュ率、セッション数、ツールの失敗率、API エラー |
+| コスト               | 日ごとのコスト (モデル別)、リポジトリ別のコスト                          |
+| トークン             | 日ごとのトークン (種類別)、モデル別のトークン                            |
+| セッションと使用時間 | 日ごとのセッション数、使っていた時間                                     |
+| ツールと API エラー  | ツールごとの失敗率と所要時間、API エラー (ステータス別)                  |
+
+画面からは保存できません。変えるときは `dashboards/claude-code.json` を編集します。数秒で反映されます。反映されないときは `just restart` を実行してください。
+
+## ドキュメント
+
+個別のドキュメントはまだありません。追加したらここに一覧を載せます。
