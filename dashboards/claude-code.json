@@ -904,7 +904,7 @@
       "id": 18,
       "type": "table",
       "title": "ツールごとの失敗率と所要時間",
-      "description": "",
+      "description": "MCP のツールは「サーバー名 / ツール名」で表示する。実行を拒否したツールも失敗に数える。",
       "gridPos": {
         "x": 0,
         "y": 35,
@@ -922,7 +922,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" [$__range]))",
+          "expr": "sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | label_format tool_name=`{{ if and (eq .tool_name \"mcp_tool\") (contains \"mcp_tool_name\" .tool_parameters) }}{{ $p := fromJson .tool_parameters }}{{ $p.mcp_server_name }} / {{ $p.mcp_tool_name }}{{ else }}{{ .tool_name }}{{ end }}` [$__range]))",
           "queryType": "instant",
           "editorMode": "code"
         },
@@ -932,7 +932,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | success=\"false\" [$__range])) or sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" [$__range])) * 0",
+          "expr": "sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | label_format tool_name=`{{ if and (eq .tool_name \"mcp_tool\") (contains \"mcp_tool_name\" .tool_parameters) }}{{ $p := fromJson .tool_parameters }}{{ $p.mcp_server_name }} / {{ $p.mcp_tool_name }}{{ else }}{{ .tool_name }}{{ end }}` | success=\"false\" [$__range])) or sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | label_format tool_name=`{{ if and (eq .tool_name \"mcp_tool\") (contains \"mcp_tool_name\" .tool_parameters) }}{{ $p := fromJson .tool_parameters }}{{ $p.mcp_server_name }} / {{ $p.mcp_tool_name }}{{ else }}{{ .tool_name }}{{ end }}` [$__range])) * 0",
           "queryType": "instant",
           "editorMode": "code"
         },
@@ -942,7 +942,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "(sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | success=\"false\" [$__range])) or sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" [$__range])) * 0) / sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" [$__range]))",
+          "expr": "(sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | label_format tool_name=`{{ if and (eq .tool_name \"mcp_tool\") (contains \"mcp_tool_name\" .tool_parameters) }}{{ $p := fromJson .tool_parameters }}{{ $p.mcp_server_name }} / {{ $p.mcp_tool_name }}{{ else }}{{ .tool_name }}{{ end }}` | success=\"false\" [$__range])) or sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | label_format tool_name=`{{ if and (eq .tool_name \"mcp_tool\") (contains \"mcp_tool_name\" .tool_parameters) }}{{ $p := fromJson .tool_parameters }}{{ $p.mcp_server_name }} / {{ $p.mcp_tool_name }}{{ else }}{{ .tool_name }}{{ end }}` [$__range])) * 0) / sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | label_format tool_name=`{{ if and (eq .tool_name \"mcp_tool\") (contains \"mcp_tool_name\" .tool_parameters) }}{{ $p := fromJson .tool_parameters }}{{ $p.mcp_server_name }} / {{ $p.mcp_tool_name }}{{ else }}{{ .tool_name }}{{ end }}` [$__range]))",
           "queryType": "instant",
           "editorMode": "code"
         },
@@ -952,7 +952,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "avg by (tool_name) (avg_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | unwrap duration_ms [$__range]) by (tool_name))",
+          "expr": "avg by (tool_name) (avg_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | label_format tool_name=`{{ if and (eq .tool_name \"mcp_tool\") (contains \"mcp_tool_name\" .tool_parameters) }}{{ $p := fromJson .tool_parameters }}{{ $p.mcp_server_name }} / {{ $p.mcp_tool_name }}{{ else }}{{ .tool_name }}{{ end }}` | unwrap duration_ms [$__range]) by (tool_name))",
           "queryType": "instant",
           "editorMode": "code"
         }
