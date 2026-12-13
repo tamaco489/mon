@@ -2201,13 +2201,322 @@
       ]
     },
     {
+      "id": 33,
+      "type": "row",
+      "title": "サブエージェントとフック",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 91,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 34,
+      "type": "table",
+      "title": "サブエージェント (種類とモデル別)",
+      "description": "任せた作業にどれだけかかっているかとモデルの指定の影響が分かる。\n\n回数、時間、ツールの回数は終わった分だけを数える。トークンとコストは途中の分も含み要約などの補助の呼び出しは含まない。独自のエージェントは名前が出ないことがある。",
+      "gridPos": {
+        "x": 0,
+        "y": 92,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(sum by (agent_type, final_model) (count_over_time({service_name=\"claude-code\"} | event_name=\"subagent_completed\" | vcs_repository_name=~\"$repo\" [$__range])), \"model\", \"$1\", \"final_model\", \"(.*)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(avg_over_time({service_name=\"claude-code\"} | event_name=\"subagent_completed\" | vcs_repository_name=~\"$repo\" | unwrap duration_ms [$__range]) by (agent_type, final_model), \"model\", \"$1\", \"final_model\", \"(.*)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(sum by (agent_type, final_model) (sum_over_time({service_name=\"claude-code\"} | event_name=\"subagent_completed\" | vcs_repository_name=~\"$repo\" | unwrap total_tool_uses [$__range])), \"model\", \"$1\", \"final_model\", \"(.*)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(sum by (agent_name, model) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"agent:.*\" | agent_name!=\"\" | label_format tokens=`{{add .input_tokens .output_tokens .cache_read_tokens .cache_creation_tokens}}` | unwrap tokens [$__range])), \"agent_type\", \"$1\", \"agent_name\", \"(.*)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(sum by (agent_name, model) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"agent:.*\" | agent_name!=\"\" | unwrap cost_usd [$__range])), \"agent_type\", \"$1\", \"agent_name\", \"(.*)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "平均の時間"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "コスト"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "コスト",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "final_model": true,
+              "agent_name": true
+            },
+            "renameByName": {
+              "agent_type": "種類",
+              "model": "モデル",
+              "Value #A": "回数",
+              "Value #B": "平均の時間",
+              "Value #C": "ツールの回数",
+              "Value #D": "トークン",
+              "Value #E": "コスト"
+            },
+            "indexByName": {
+              "agent_type": 0,
+              "model": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "Value #D": 5,
+              "Value #E": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "type": "table",
+      "title": "フックの実行 (イベントと対象別)",
+      "description": "フックで待っている時間とガードが効いた回数が分かる。\n\n同じイベントと対象に登録した複数のフックはまとめて 1 回に数える。スクリプトごとには分けられない。失敗は止めずにエラーで終わった数。",
+      "gridPos": {
+        "x": 0,
+        "y": 100,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(sum by (hook_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"hook_execution_complete\" | vcs_repository_name=~\"$repo\" [$__range])), \"hook_name\", \"$1:$3 ($2)\", \"hook_name\", \"(.*):mcp__(.+?)__(.+)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(sum by (hook_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"hook_execution_complete\" | vcs_repository_name=~\"$repo\" | unwrap num_blocking [$__range])), \"hook_name\", \"$1:$3 ($2)\", \"hook_name\", \"(.*):mcp__(.+?)__(.+)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(sum by (hook_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"hook_execution_complete\" | vcs_repository_name=~\"$repo\" | unwrap num_non_blocking_error [$__range])), \"hook_name\", \"$1:$3 ($2)\", \"hook_name\", \"(.*):mcp__(.+?)__(.+)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(avg_over_time({service_name=\"claude-code\"} | event_name=\"hook_execution_complete\" | vcs_repository_name=~\"$repo\" | unwrap total_duration_ms [$__range]) by (hook_name), \"hook_name\", \"$1:$3 ($2)\", \"hook_name\", \"(.*):mcp__(.+?)__(.+)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(sum by (hook_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"hook_execution_complete\" | vcs_repository_name=~\"$repo\" | unwrap total_duration_ms [$__range])), \"hook_name\", \"$1:$3 ($2)\", \"hook_name\", \"(.*):mcp__(.+?)__(.+)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "平均の時間"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "合計の時間"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "イベントと対象"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 560
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "合計の時間",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "hook_name": "イベントと対象",
+              "Value #A": "回数",
+              "Value #B": "止めた回数",
+              "Value #C": "失敗",
+              "Value #D": "平均の時間",
+              "Value #E": "合計の時間"
+            },
+            "indexByName": {
+              "hook_name": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4,
+              "Value #E": 5
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": 27,
       "type": "row",
       "title": "MCP サーバー",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 91,
+        "y": 110,
         "w": 24,
         "h": 1
       },
@@ -2220,7 +2529,7 @@
       "description": "つながらないサーバーと接続の遅いサーバーを見つけられる。\n\n接続の時間は接続できたときの平均。切断にはセッションの終了によるものも含む。",
       "gridPos": {
         "x": 0,
-        "y": 92,
+        "y": 111,
         "w": 24,
         "h": 10
       },
