@@ -2,23 +2,23 @@
 # 1 コンテナに Collector、Prometheus、Loki、Tempo、Grafana が入っている
 services:
   lgtm:
-    # latest は使わず、版を固定する
+    # latest は使わず版を固定する
     image: grafana/otel-lgtm:0.43.0
     container_name: telemetry-lab-lgtm
     ports:
-      # 同じネットワークのほかの端末から見えないよう、127.0.0.1 にだけ開ける
+      # 同じネットワークのほかの端末から見えないよう 127.0.0.1 にだけ開ける
       - "127.0.0.1:4317:4317" # OTLP gRPC (Claude Code からの送り先)
       - "127.0.0.1:4318:4318" # OTLP HTTP
       - "127.0.0.1:3000:3000" # Grafana
     environment:
-      # このイメージは既定で、ログインなしでも管理者として操作できるため無効にする
+      # このイメージは既定でログインなしでも管理者として操作できるため無効にする
       GF_AUTH_ANONYMOUS_ENABLED: "false"
     volumes:
       # 再起動してもデータが消えないようにする
       - lgtm-data:/data
-      # ダッシュボードの JSON と、それを読み込む設定
+      # ダッシュボードの JSON とそれを読み込む設定
       - ./dashboards:/etc/telemetry-lab/dashboards:ro
-      # イメージに付属する JVM と RED Metrics のダッシュボードを読み込まないよう、付属の設定を置き換える
+      # イメージに付属する JVM と RED Metrics のダッシュボードを読み込まないよう付属の設定を置き換える
       - ./dashboards/provider.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/grafana-dashboards.yaml:ro
     restart: unless-stopped
 

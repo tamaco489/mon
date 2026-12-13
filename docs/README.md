@@ -85,13 +85,15 @@ The settings take effect the next time Claude Code starts.
 
 Open "Claude Code の利用状況" (Claude Code usage) from Dashboards in Grafana. The dashboard itself is in Japanese.
 
-| Section              | What it shows                                                          |
-| -------------------- | ---------------------------------------------------------------------- |
-| Overview             | Cost, tokens, cache rate, session count, tool failure rate, API errors |
-| Cost                 | Daily cost by model, cost by repository                                |
-| Tokens               | Daily tokens by type, tokens by model                                  |
-| Sessions and time    | Daily session count, active time                                       |
-| Tools and API errors | Failure rate and duration per tool, API errors by status               |
+| Section              | What it shows                                                                                      |
+| -------------------- | -------------------------------------------------------------------------------------------------- |
+| Overview             | Cost, tokens, cache rate, session count, tool failure rate, API errors                             |
+| Cost                 | Daily cost by model, cost by repository, cost per request, cost breakdown                          |
+| Tokens               | Daily tokens by type, tokens by model                                                              |
+| Context              | Daily maximum context size, daily compaction count                                                 |
+| Sessions and time    | Daily session count, active time                                                                   |
+| Tools and API errors | Failure rate and duration per tool, API errors by status, blocked tools, time waiting for approval |
+| MCP servers          | MCP server connections                                                                             |
 
 The dashboard cannot be saved from the Grafana UI. To change it, edit `dashboards/claude-code.json`; changes appear within seconds. If they do not, run `just restart`.
 
