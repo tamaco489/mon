@@ -6,7 +6,7 @@ default:
 check:
     docker compose config --quiet
 
-# コンテナを起動し、使える状態になるまで待つ
+# コンテナを起動して使える状態になるまで待つ
 up:
     docker compose up -d --wait
 

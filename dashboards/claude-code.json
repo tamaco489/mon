@@ -62,7 +62,7 @@
       "id": 2,
       "type": "stat",
       "title": "コスト",
-      "description": "概算。サブスクリプションで使っている場合は、API で使った場合の目安。",
+      "description": "使いすぎに早く気づける。\n\n金額は概算。サブスクリプションの場合は API で使った場合の目安。",
       "gridPos": {
         "x": 0,
         "y": 1,
@@ -113,7 +113,7 @@
       "id": 3,
       "type": "stat",
       "title": "トークン",
-      "description": "入力、出力、キャッシュの読み込みと作成の合計",
+      "description": "コストが増えた原因が使った量かどうかを判断できる。\n\n入力、出力、キャッシュの読み込みと作成の合計。",
       "gridPos": {
         "x": 4,
         "y": 1,
@@ -163,7 +163,7 @@
       "id": 4,
       "type": "stat",
       "title": "キャッシュ率",
-      "description": "モデルに渡した入力のうち、キャッシュから読み込めた割合。高いほど安い",
+      "description": "キャッシュが効かずに割高になっていないかが分かる。\n\nモデルに渡した入力のうちキャッシュから読み込めた割合。高いほど安い。",
       "gridPos": {
         "x": 8,
         "y": 1,
@@ -214,7 +214,7 @@
       "id": 5,
       "type": "stat",
       "title": "セッション数",
-      "description": "期間中にプロンプトを送ったセッションの数",
+      "description": "どれくらいの頻度で使っているかが分かる。\n\n期間中にプロンプトを送ったセッションの数。",
       "gridPos": {
         "x": 12,
         "y": 1,
@@ -265,7 +265,7 @@
       "id": 6,
       "type": "stat",
       "title": "ツールの失敗率",
-      "description": "",
+      "description": "失敗によるやり直しが増えていないかが分かる。\n\n実行したツールのうち失敗した割合。",
       "gridPos": {
         "x": 16,
         "y": 1,
@@ -332,7 +332,7 @@
       "id": 7,
       "type": "stat",
       "title": "API エラー",
-      "description": "",
+      "description": "応答が遅いときや止まるときに API が原因かを判断できる。\n\nAPI リクエストが失敗した回数。",
       "gridPos": {
         "x": 20,
         "y": 1,
@@ -408,7 +408,7 @@
       "id": 9,
       "type": "barchart",
       "title": "日ごとのコスト (モデル別)",
-      "description": "概算。サブスクリプションで使っている場合は、API で使った場合の目安。日付は日本時間。使わなかった日は表示されない。",
+      "description": "コストが増えた日とその原因のモデルが分かる。\n\n金額は概算。サブスクリプションの場合は API で使った場合の目安。日付は日本時間。使わなかった日は表示されない。",
       "gridPos": {
         "x": 0,
         "y": 6,
@@ -492,7 +492,7 @@
       "id": 10,
       "type": "bargauge",
       "title": "リポジトリ別のコスト",
-      "description": "リポジトリの外での作業は、名前なしでまとめて表示される",
+      "description": "どのプロジェクトにコストがかかっているかが分かる。\n\nリポジトリの外での作業は名前なしでまとめて表示される。",
       "gridPos": {
         "x": 14,
         "y": 6,
@@ -550,13 +550,194 @@
       }
     },
     {
+      "id": 20,
+      "type": "table",
+      "title": "依頼ごとのコスト (上位 10 件)",
+      "description": "高くついた依頼を見つけて頼み方を見直せる。\n\n日時は最初の API リクエストの時刻。依頼の本文は表示しない。",
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 14,
+        "h": 9
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "min by (prompt_id, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])) and on (prompt_id, vcs_repository_name) topk(10, sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cost_usd [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "topk(10, sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cost_usd [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (prompt_id, vcs_repository_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" [$__range])) and on (prompt_id, vcs_repository_name) topk(10, sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cost_usd [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "日時"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "コスト"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "コスト",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value #A": "日時",
+              "vcs_repository_name": "リポジトリ",
+              "Value #B": "コスト",
+              "Value #C": "API の回数",
+              "prompt_id": "依頼の ID"
+            },
+            "indexByName": {
+              "Value #A": 0,
+              "vcs_repository_name": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "prompt_id": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "bargauge",
+      "title": "コストの内訳",
+      "description": "会話以外にコストがかかりすぎていないかが分かる。\n\nメインの会話は非対話の実行 (claude -p) を含む。提案、要約、圧縮、タイトルは Claude Code が自動で行う呼び出し。プラグインの呼び出しには effort の判定などが入る。",
+      "gridPos": {
+        "x": 14,
+        "y": 15,
+        "w": 10,
+        "h": 9
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sort_desc(sum by (kind) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | label_format kind=`{{ if hasPrefix \"agent:\" .query_source }}サブエージェント{{ else if or (eq .query_source \"repl_main_thread\") (eq .query_source \"sdk\") }}メインの会話{{ else if eq .query_source \"prompt_suggestion\" }}次の入力の提案{{ else if eq .query_source \"away_summary\" }}離席後の要約{{ else if eq .query_source \"compact\" }}会話の圧縮{{ else if eq .query_source \"generate_session_title\" }}タイトルの作成{{ else if eq .query_source \"plugin_model_complete\" }}プラグインの呼び出し{{ else }}その他{{ end }}` | unwrap cost_usd [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code",
+          "legendFormat": "{{kind}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0,
+          "displayName": "${__data.fields.kind}"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true,
+        "sizing": "manual",
+        "minVizHeight": 16,
+        "maxVizHeight": 32,
+        "namePlacement": "top",
+        "valueMode": "color",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 16
+        }
+      }
+    },
+    {
       "id": 11,
       "type": "row",
       "title": "トークン",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 15,
+        "y": 24,
         "w": 24,
         "h": 1
       },
@@ -566,10 +747,10 @@
       "id": 12,
       "type": "barchart",
       "title": "日ごとのトークン (種類別)",
-      "description": "日付は日本時間。使わなかった日は表示されない。",
+      "description": "増えたのが入力、出力、キャッシュのどれかが分かる。\n\n日付は日本時間。使わなかった日は表示されない。",
       "gridPos": {
         "x": 0,
-        "y": 16,
+        "y": 25,
         "w": 14,
         "h": 9
       },
@@ -677,10 +858,10 @@
       "id": 13,
       "type": "bargauge",
       "title": "モデル別のトークン",
-      "description": "",
+      "description": "モデルの使い分けができているかが分かる。\n\n入力、出力、キャッシュの読み込みと作成の合計。",
       "gridPos": {
         "x": 14,
-        "y": 16,
+        "y": 25,
         "w": 10,
         "h": 9
       },
@@ -734,13 +915,189 @@
       }
     },
     {
+      "id": 22,
+      "type": "row",
+      "title": "コンテキスト",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 23,
+      "type": "barchart",
+      "title": "日ごとのコンテキストの大きさ (最大)",
+      "description": "会話が長くなりすぎていないかが分かる。`/clear` や `/compact` を使う目安になる。\n\nその日にメインの会話が 1 回の API リクエストで送った最大のトークン数 (キャッシュを含む)。日付は日本時間。",
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by (day) (max_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=\"repl_main_thread\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` | label_format context=`{{ add (int .input_tokens) (int .cache_read_tokens) (int .cache_creation_tokens) }}` | unwrap context [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "day",
+        "stacking": "normal",
+        "orientation": "auto",
+        "showValue": "never",
+        "barWidth": 0.7,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value #A": "セッション数"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "day"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "type": "barchart",
+      "title": "日ごとの圧縮の回数",
+      "description": "自動の圧縮が多ければ会話を区切る目安になる。\n\n会話を要約してコンテキストを小さくした回数。manual は `/compact` で auto は自動。日付は日本時間。圧縮がなかった日は表示されない。",
+      "gridPos": {
+        "x": 12,
+        "y": 35,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (day, trigger) (count_over_time({service_name=\"claude-code\"} | event_name=\"compaction\" | vcs_repository_name=~\"$repo\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "day",
+        "stacking": "normal",
+        "orientation": "auto",
+        "showValue": "never",
+        "barWidth": 0.7,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "rowField": "day",
+            "columnField": "trigger",
+            "valueField": "Value #A",
+            "emptyValue": "zero"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^day\\\\trigger$",
+            "renamePattern": "day"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "day"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": 14,
       "type": "row",
       "title": "セッションと使用時間",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 25,
+        "y": 43,
         "w": 24,
         "h": 1
       },
@@ -750,10 +1107,10 @@
       "id": 15,
       "type": "barchart",
       "title": "日ごとのセッション数",
-      "description": "その日にプロンプトを送ったセッションの数。日付は日本時間。使わなかった日は表示されない。",
+      "description": "利用の増減が分かる。\n\nその日にプロンプトを送ったセッションの数。日付は日本時間。使わなかった日は表示されない。",
       "gridPos": {
         "x": 0,
-        "y": 26,
+        "y": 44,
         "w": 12,
         "h": 8
       },
@@ -829,10 +1186,10 @@
       "id": 16,
       "type": "bargauge",
       "title": "使っていた時間",
-      "description": "user は操作していた時間、cli は Claude が動いていた時間。長いセッションの途中を区切ると、少しずれる",
+      "description": "少ない入力でどれだけの作業を任せられているかが分かる。\n\nuser はキーボードで操作していた時間 (文章の入力など)。cli は Claude が応答の生成やツールの実行をしていた時間。放置していた時間は含まない。表示期間より前に始まったセッションは推定のため少しずれる。",
       "gridPos": {
         "x": 12,
-        "y": 26,
+        "y": 44,
         "w": 12,
         "h": 8
       },
@@ -894,7 +1251,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 34,
+        "y": 52,
         "w": 24,
         "h": 1
       },
@@ -904,10 +1261,10 @@
       "id": 18,
       "type": "table",
       "title": "ツールごとの失敗率と所要時間",
-      "description": "MCP のツールは「サーバー名 / ツール名」で表示する。実行を拒否したツールも失敗に数える。",
+      "description": "失敗しやすいツールと遅いツールを見つけられる。\n\nMCP のツールは「サーバー名 / ツール名」で表示する。自動モードの判定とフックで止めた実行は数えない (「止められたツール」に表示する)。",
       "gridPos": {
         "x": 0,
-        "y": 35,
+        "y": 53,
         "w": 14,
         "h": 10
       },
@@ -975,6 +1332,10 @@
               {
                 "id": "decimals",
                 "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 100
               }
             ]
           },
@@ -987,6 +1348,34 @@
               {
                 "id": "unit",
                 "value": "ms"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "回数"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "失敗"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
               }
             ]
           }
@@ -1034,10 +1423,10 @@
       "id": 19,
       "type": "bargauge",
       "title": "API エラー (ステータス別)",
-      "description": "",
+      "description": "エラーの原因が利用の上限 (429) か API 側の障害 (5xx) かを見分けられる。\n\nAPI リクエストが失敗した回数をステータスコードごとに数える。",
       "gridPos": {
         "x": 14,
-        "y": 35,
+        "y": 53,
         "w": 10,
         "h": 10
       },
@@ -1091,6 +1480,275 @@
           "valueSize": 16
         }
       }
+    },
+    {
+      "id": 25,
+      "type": "table",
+      "title": "止められたツール",
+      "description": "よく止められる操作が分かる。許可設定や頼み方の見直しに使える。\n\n実行の前に拒否された回数。理由は自動モードの判定、フック、ユーザー、許可設定のどれか。",
+      "gridPos": {
+        "x": 0,
+        "y": 63,
+        "w": 14,
+        "h": 9
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (tool_name, reason) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_decision\" | vcs_repository_name=~\"$repo\" | decision=\"reject\" | label_format tool_name=`{{ if and (eq .tool_name \"mcp_tool\") (contains \"mcp_tool_name\" .tool_parameters) }}{{ $p := fromJson .tool_parameters }}{{ $p.mcp_server_name }} / {{ $p.mcp_tool_name }}{{ else }}{{ .tool_name }}{{ end }}`, reason=`{{ if eq .classifier_verdict \"block\" }}自動モードの判定{{ else if eq .source \"hook\" }}フック{{ else if hasPrefix \"user\" .source }}ユーザー{{ else }}許可設定{{ end }}` [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "回数",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "tool_name": "ツール",
+              "reason": "理由",
+              "Value #A": "回数"
+            },
+            "indexByName": {
+              "tool_name": 0,
+              "reason": 1,
+              "Value #A": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "type": "bargauge",
+      "title": "承認待ちの時間 (直近 24 時間)",
+      "description": "許可待ちの長いツールが分かる。許可設定の見直しに使える。\n\n実行の許可が決まるまでの時間の合計。自動モードの判定にかかる時間も含む。MCP のツールは「ツール名 (サーバー名)」で表示する。トレースの集計が 24 時間までのため期間は固定。リポジトリの外での作業は含まない。",
+      "gridPos": {
+        "x": 14,
+        "y": 63,
+        "w": 10,
+        "h": 9
+      },
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "queryType": "traceql",
+          "metricsQueryType": "instant",
+          "query": "{name=\"claude_code.tool.blocked_on_user\" && span.vcs.repository.name=~\"$repo\"} | sum_over_time(duration) by (span.tool_name) | topk(10)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "manual",
+        "minVizHeight": 16,
+        "maxVizHeight": 32,
+        "namePlacement": "left",
+        "valueMode": "color",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 16
+        }
+      },
+      "timeFrom": "24h",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^mcp__(.+?)__(.+)$",
+            "renamePattern": "$2 ($1)"
+          }
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "type": "row",
+      "title": "MCP サーバー",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 72,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 28,
+      "type": "table",
+      "title": "MCP サーバーの接続",
+      "description": "つながらないサーバーと接続の遅いサーバーを見つけられる。\n\n接続の時間は接続できたときの平均。切断にはセッションの終了によるものも含む。",
+      "gridPos": {
+        "x": 0,
+        "y": 73,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (server_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"mcp_server_connection\" | vcs_repository_name=~\"$repo\" | status=\"connected\" [$__range])) or sum by (server_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"mcp_server_connection\" | vcs_repository_name=~\"$repo\" [$__range])) * 0",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (server_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"mcp_server_connection\" | vcs_repository_name=~\"$repo\" | status=\"failed\" [$__range])) or sum by (server_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"mcp_server_connection\" | vcs_repository_name=~\"$repo\" [$__range])) * 0",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (server_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"mcp_server_connection\" | vcs_repository_name=~\"$repo\" | status=\"disconnected\" [$__range])) or sum by (server_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"mcp_server_connection\" | vcs_repository_name=~\"$repo\" [$__range])) * 0",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "avg by (server_name) (avg_over_time({service_name=\"claude-code\"} | event_name=\"mcp_server_connection\" | vcs_repository_name=~\"$repo\" | status=\"connected\" | unwrap duration_ms [$__range]) by (server_name))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "接続の時間"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "失敗",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "server_name": "サーバー",
+              "Value #A": "接続",
+              "Value #B": "失敗",
+              "Value #C": "切断",
+              "Value #D": "接続の時間"
+            },
+            "indexByName": {
+              "server_name": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4
+            }
+          }
+        }
+      ]
     }
   ]
 }
