@@ -89,6 +89,7 @@ Open "Claude Code の利用状況" (Claude Code usage) from Dashboards in Grafan
 | -------------------- | -------------------------------------------------------------------------------------------------- |
 | Overview             | Cost, tokens, cache rate, session count, tool failure rate, API errors                             |
 | Cost                 | Daily cost by model, cost by repository, cost per request, cost breakdown                          |
+| Effort               | Daily requests by effort level, summary by effort level, effort per request                        |
 | Tokens               | Daily tokens by type, tokens by model                                                              |
 | Context              | Daily maximum context size, daily compaction count                                                 |
 | Sessions and time    | Daily session count, active time                                                                   |
