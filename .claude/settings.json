@@ -1,0 +1,13 @@
+{
+  "enabledPlugins": {
+    "gh-flow@tamaco489": true
+  },
+  "extraKnownMarketplaces": {
+    "tamaco489": {
+      "source": {
+        "source": "github",
+        "repo": "tamaco489/claude-plugins"
+      }
+    }
+  }
+}
