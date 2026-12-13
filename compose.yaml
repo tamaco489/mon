@@ -1,0 +1,19 @@
+# Claude Code のテレメトリーを受けて可視化する (第 1 段階: MacBook で試す)
+# 1 コンテナに Collector、Prometheus、Loki、Tempo、Grafana が入っている
+services:
+  lgtm:
+    # latest は使わず、版を固定する
+    image: grafana/otel-lgtm:0.43.0
+    container_name: telemetry-lab-lgtm
+    ports:
+      # 同じネットワークのほかの端末から見えないよう、127.0.0.1 にだけ開ける
+      - "127.0.0.1:4317:4317" # OTLP gRPC (Claude Code からの送り先)
+      - "127.0.0.1:4318:4318" # OTLP HTTP
+      - "127.0.0.1:3000:3000" # Grafana
+    volumes:
+      # 再起動してもデータが消えないようにする
+      - lgtm-data:/data
+    restart: unless-stopped
+
+volumes:
+  lgtm-data:
