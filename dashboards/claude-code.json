@@ -62,7 +62,7 @@
       "id": 2,
       "type": "stat",
       "title": "コスト",
-      "description": "使いすぎに早く気づける。\n\n金額は概算。サブスクリプションの場合は、API で使った場合の目安。",
+      "description": "使いすぎに早く気づける。\n\n金額は概算。サブスクリプションの場合は API で使った場合の目安。",
       "gridPos": {
         "x": 0,
         "y": 1,
@@ -113,7 +113,7 @@
       "id": 3,
       "type": "stat",
       "title": "トークン",
-      "description": "コストが増えたとき、使った量が増えたためかを判断できる。\n\n入力、出力、キャッシュの読み込みと作成の合計。",
+      "description": "コストが増えた原因が使った量かどうかを判断できる。\n\n入力、出力、キャッシュの読み込みと作成の合計。",
       "gridPos": {
         "x": 4,
         "y": 1,
@@ -163,7 +163,7 @@
       "id": 4,
       "type": "stat",
       "title": "キャッシュ率",
-      "description": "キャッシュが効かず、割高になっていないかが分かる。\n\nモデルに渡した入力のうち、キャッシュから読み込めた割合。高いほど安い。",
+      "description": "キャッシュが効かずに割高になっていないかが分かる。\n\nモデルに渡した入力のうちキャッシュから読み込めた割合。高いほど安い。",
       "gridPos": {
         "x": 8,
         "y": 1,
@@ -265,7 +265,7 @@
       "id": 6,
       "type": "stat",
       "title": "ツールの失敗率",
-      "description": "失敗によるやり直しが増えていないかが分かる。\n\n実行したツールのうち、失敗した割合。",
+      "description": "失敗によるやり直しが増えていないかが分かる。\n\n実行したツールのうち失敗した割合。",
       "gridPos": {
         "x": 16,
         "y": 1,
@@ -332,7 +332,7 @@
       "id": 7,
       "type": "stat",
       "title": "API エラー",
-      "description": "応答が遅い、止まるといったとき、API が原因かを判断できる。\n\nAPI リクエストが失敗した回数。",
+      "description": "応答が遅いときや止まるときに API が原因かを判断できる。\n\nAPI リクエストが失敗した回数。",
       "gridPos": {
         "x": 20,
         "y": 1,
@@ -408,7 +408,7 @@
       "id": 9,
       "type": "barchart",
       "title": "日ごとのコスト (モデル別)",
-      "description": "コストが増えた日と、その原因のモデルが分かる。\n\n金額は概算。サブスクリプションの場合は、API で使った場合の目安。日付は日本時間。使わなかった日は表示されない。",
+      "description": "コストが増えた日とその原因のモデルが分かる。\n\n金額は概算。サブスクリプションの場合は API で使った場合の目安。日付は日本時間。使わなかった日は表示されない。",
       "gridPos": {
         "x": 0,
         "y": 6,
@@ -492,7 +492,7 @@
       "id": 10,
       "type": "bargauge",
       "title": "リポジトリ別のコスト",
-      "description": "どのプロジェクトにコストがかかっているかが分かる。\n\nリポジトリの外での作業は、名前なしでまとめて表示される。",
+      "description": "どのプロジェクトにコストがかかっているかが分かる。\n\nリポジトリの外での作業は名前なしでまとめて表示される。",
       "gridPos": {
         "x": 14,
         "y": 6,
@@ -553,7 +553,7 @@
       "id": 20,
       "type": "table",
       "title": "依頼ごとのコスト (上位 10 件)",
-      "description": "高くついた依頼を見つけ、頼み方を見直せる。\n\n日時は最初の API リクエストの時刻。依頼の本文は表示しない。",
+      "description": "高くついた依頼を見つけて頼み方を見直せる。\n\n日時は最初の API リクエストの時刻。依頼の本文は表示しない。",
       "gridPos": {
         "x": 0,
         "y": 15,
@@ -673,7 +673,7 @@
       "id": 21,
       "type": "bargauge",
       "title": "コストの内訳",
-      "description": "会話以外にコストがかかりすぎていないかが分かる。\n\n本体は会話と非対話の実行。補助は、要約、入力の提案、プラグインからの呼び出しなど。",
+      "description": "会話以外にコストがかかりすぎていないかが分かる。\n\nメインの会話は非対話の実行 (claude -p) を含む。提案、要約、圧縮、タイトルは Claude Code が自動で行う呼び出し。プラグインの呼び出しには effort の判定などが入る。",
       "gridPos": {
         "x": 14,
         "y": 15,
@@ -691,7 +691,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (kind) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | label_format kind=`{{ if hasPrefix \"agent:\" .query_source }}サブエージェント{{ else if or (eq .query_source \"repl_main_thread\") (eq .query_source \"sdk\") }}本体{{ else }}補助{{ end }}` | unwrap cost_usd [$__range]))",
+          "expr": "sort_desc(sum by (kind) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | label_format kind=`{{ if hasPrefix \"agent:\" .query_source }}サブエージェント{{ else if or (eq .query_source \"repl_main_thread\") (eq .query_source \"sdk\") }}メインの会話{{ else if eq .query_source \"prompt_suggestion\" }}次の入力の提案{{ else if eq .query_source \"away_summary\" }}離席後の要約{{ else if eq .query_source \"compact\" }}会話の圧縮{{ else if eq .query_source \"generate_session_title\" }}タイトルの作成{{ else if eq .query_source \"plugin_model_complete\" }}プラグインの呼び出し{{ else }}その他{{ end }}` | unwrap cost_usd [$__range])))",
           "queryType": "instant",
           "editorMode": "code",
           "legendFormat": "{{kind}}"
@@ -931,7 +931,7 @@
       "id": 23,
       "type": "barchart",
       "title": "日ごとのコンテキストの大きさ (最大)",
-      "description": "会話が長くなりすぎていないかが分かり、`/clear` や `/compact` を使う目安になる。\n\nその日に本体が 1 回の API リクエストで送った、最も大きいトークン数 (キャッシュを含む)。日付は日本時間。",
+      "description": "会話が長くなりすぎていないかが分かる。`/clear` や `/compact` を使う目安になる。\n\nその日にメインの会話が 1 回の API リクエストで送った最大のトークン数 (キャッシュを含む)。日付は日本時間。",
       "gridPos": {
         "x": 0,
         "y": 35,
@@ -1010,7 +1010,7 @@
       "id": 24,
       "type": "barchart",
       "title": "日ごとの圧縮の回数",
-      "description": "自動の圧縮が多ければ、会話を区切る目安になる。\n\n会話を要約して、コンテキストを小さくした回数。manual は `/compact`、auto は自動。日付は日本時間。圧縮がなかった日は表示されない。",
+      "description": "自動の圧縮が多ければ会話を区切る目安になる。\n\n会話を要約してコンテキストを小さくした回数。manual は `/compact` で auto は自動。日付は日本時間。圧縮がなかった日は表示されない。",
       "gridPos": {
         "x": 12,
         "y": 35,
@@ -1066,7 +1066,7 @@
           "id": "groupingToMatrix",
           "options": {
             "rowField": "day",
-            "columnField": "model",
+            "columnField": "trigger",
             "valueField": "Value #A",
             "emptyValue": "zero"
           }
@@ -1074,7 +1074,7 @@
         {
           "id": "renameByRegex",
           "options": {
-            "regex": "^day\\\\model$",
+            "regex": "^day\\\\trigger$",
             "renamePattern": "day"
           }
         },
@@ -1107,7 +1107,7 @@
       "id": 15,
       "type": "barchart",
       "title": "日ごとのセッション数",
-      "description": "利用が増えているか、減っているかが分かる。\n\nその日にプロンプトを送ったセッションの数。日付は日本時間。使わなかった日は表示されない。",
+      "description": "利用の増減が分かる。\n\nその日にプロンプトを送ったセッションの数。日付は日本時間。使わなかった日は表示されない。",
       "gridPos": {
         "x": 0,
         "y": 44,
@@ -1186,7 +1186,7 @@
       "id": 16,
       "type": "bargauge",
       "title": "使っていた時間",
-      "description": "cli が user より長いほど、少ない操作で多くの作業を任せられている。\n\nuser は自分が操作していた時間、cli は Claude が動いていた時間。放置していた時間は含まない。表示期間より前に始まったセッションは、推定のため少しずれる。",
+      "description": "少ない入力でどれだけの作業を任せられているかが分かる。\n\nuser はキーボードで操作していた時間 (文章の入力など)。cli は Claude が応答の生成やツールの実行をしていた時間。放置していた時間は含まない。表示期間より前に始まったセッションは推定のため少しずれる。",
       "gridPos": {
         "x": 12,
         "y": 44,
@@ -1261,7 +1261,7 @@
       "id": 18,
       "type": "table",
       "title": "ツールごとの失敗率と所要時間",
-      "description": "失敗しやすいツールと、遅いツールを見つけられる。\n\nMCP のツールは「サーバー名 / ツール名」で表示する。自動モードの判定とフックで止めた実行は数えない (「止められたツール」に表示する)。",
+      "description": "失敗しやすいツールと遅いツールを見つけられる。\n\nMCP のツールは「サーバー名 / ツール名」で表示する。自動モードの判定とフックで止めた実行は数えない (「止められたツール」に表示する)。",
       "gridPos": {
         "x": 0,
         "y": 53,
@@ -1332,6 +1332,10 @@
               {
                 "id": "decimals",
                 "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 100
               }
             ]
           },
@@ -1344,6 +1348,34 @@
               {
                 "id": "unit",
                 "value": "ms"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "回数"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "失敗"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
               }
             ]
           }
@@ -1391,7 +1423,7 @@
       "id": 19,
       "type": "bargauge",
       "title": "API エラー (ステータス別)",
-      "description": "エラーの原因が、利用の上限 (429) か、API 側の障害 (5xx) かを見分けられる。\n\nAPI リクエストが失敗した回数を、ステータスコードごとに数える。",
+      "description": "エラーの原因が利用の上限 (429) か API 側の障害 (5xx) かを見分けられる。\n\nAPI リクエストが失敗した回数をステータスコードごとに数える。",
       "gridPos": {
         "x": 14,
         "y": 53,
@@ -1453,12 +1485,12 @@
       "id": 25,
       "type": "table",
       "title": "止められたツール",
-      "description": "よく止められる操作が分かり、許可設定や頼み方を見直せる。\n\n実行の前に拒否された回数。理由は、自動モードの判定、フック、ユーザー、許可設定のどれか。",
+      "description": "よく止められる操作が分かる。許可設定や頼み方の見直しに使える。\n\n実行の前に拒否された回数。理由は自動モードの判定、フック、ユーザー、許可設定のどれか。",
       "gridPos": {
         "x": 0,
         "y": 63,
         "w": 14,
-        "h": 8
+        "h": 9
       },
       "datasource": {
         "type": "loki",
@@ -1520,12 +1552,12 @@
       "id": 26,
       "type": "bargauge",
       "title": "承認待ちの時間 (直近 24 時間)",
-      "description": "作業が許可の待ちで止まっているツールが分かり、許可設定を見直せる。\n\n実行の許可が決まるまでの時間の合計。自動モードの判定にかかる時間も含む。トレースの集計が 24 時間までのため、期間は固定。リポジトリの外での作業は含まない。",
+      "description": "許可待ちの長いツールが分かる。許可設定の見直しに使える。\n\n実行の許可が決まるまでの時間の合計。自動モードの判定にかかる時間も含む。MCP のツールは「ツール名 (サーバー名)」で表示する。トレースの集計が 24 時間までのため期間は固定。リポジトリの外での作業は含まない。",
       "gridPos": {
         "x": 14,
         "y": 63,
         "w": 10,
-        "h": 8
+        "h": 9
       },
       "datasource": {
         "type": "tempo",
@@ -1569,14 +1601,23 @@
         "sizing": "manual",
         "minVizHeight": 16,
         "maxVizHeight": 32,
-        "namePlacement": "top",
+        "namePlacement": "left",
         "valueMode": "color",
         "text": {
           "titleSize": 14,
           "valueSize": 16
         }
       },
-      "timeFrom": "24h"
+      "timeFrom": "24h",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^mcp__(.+?)__(.+)$",
+            "renamePattern": "$2 ($1)"
+          }
+        }
+      ]
     },
     {
       "id": 27,
@@ -1585,7 +1626,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 71,
+        "y": 72,
         "w": 24,
         "h": 1
       },
@@ -1595,10 +1636,10 @@
       "id": 28,
       "type": "table",
       "title": "MCP サーバーの接続",
-      "description": "つながらないサーバーと、接続の遅いサーバーを見つけられる。\n\n接続の時間は、接続できたときの平均。切断には、セッションの終了によるものも含む。",
+      "description": "つながらないサーバーと接続の遅いサーバーを見つけられる。\n\n接続の時間は接続できたときの平均。切断にはセッションの終了によるものも含む。",
       "gridPos": {
         "x": 0,
-        "y": 72,
+        "y": 73,
         "w": 24,
         "h": 10
       },
