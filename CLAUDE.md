@@ -35,6 +35,8 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 
 送信側 (Claude Code) の設定は `~/.claude/settings.json` の `env` にある。このリポジトリには含まれていない。
 
+コンポーネントを個別に立てる構成は `monitoring/` にある (`just mon-up`。[docs/self-hosted.ja.md](docs/self-hosted.ja.md))。
+
 `dashboards/` はコンテナに読み取り専用でマウントする。`provider.yaml` の設定で Grafana が JSON を読み込む。
 
 ## 規約の場所
