@@ -2,7 +2,7 @@
 
 [English](./self-hosted.md) | [日本語](./self-hosted.ja.md)
 
-A setup that runs the Collector, Prometheus, Loki, Tempo and Grafana in separate containers. Only the layout and versions are decided so far; it cannot be started yet.
+A setup that runs the Collector, Prometheus, Loki, Tempo and Grafana in separate containers. On a MacBook it can run next to the current container, on different ports.
 
 ## Layout
 
@@ -25,3 +25,31 @@ They match the versions bundled in `grafana/otel-lgtm:0.43.0`, the combination t
 | Loki       | `grafana/loki:3.7.11`                  |
 | Tempo      | `grafana/tempo:3.1.1`                  |
 | Grafana    | `grafana/grafana:13.3.2`               |
+
+## Usage
+
+```sh
+just mon-up
+```
+
+Grafana opens at <http://localhost:13000>. Use `just mon-down` to stop it. The data stays in named volumes.
+
+| Port  | Used for  |
+| ----- | --------- |
+| 14317 | OTLP gRPC |
+| 14318 | OTLP HTTP |
+| 13000 | Grafana   |
+
+To send from Claude Code, change `OTEL_EXPORTER_OTLP_ENDPOINT` to `http://localhost:14317` and restart it.
+
+With `just mon-up-forward`, received data is also sent to the current container (4317). Restart with `just mon-up` before sending test data, or it will be mixed into the current data.
+
+Change the address, ports and Grafana password in `monitoring/.env` (see `monitoring/.env.example`). The initial username and password are both `admin`.
+
+## Retention
+
+| Data    | Period  | Set in                       |
+| ------- | ------- | ---------------------------- |
+| Metrics | 1 year  | `prometheus/prometheus.yaml` |
+| Logs    | 1 year  | `loki/config.yaml`           |
+| Traces  | 30 days | `tempo/config.yaml`          |

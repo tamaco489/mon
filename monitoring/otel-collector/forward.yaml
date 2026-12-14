@@ -1,0 +1,14 @@
+# 値を比べる間だけ config.yaml に重ねて今のコンテナにも同じデータを送る
+exporters:
+  otlp_grpc/lgtm:
+    endpoint: host.docker.internal:4317
+    tls:
+      insecure: true
+service:
+  pipelines:
+    metrics:
+      exporters: [otlp_http/metrics, otlp_grpc/lgtm]
+    logs:
+      exporters: [otlp_http/logs, otlp_grpc/lgtm]
+    traces:
+      exporters: [otlp_http/traces, otlp_grpc/lgtm]
