@@ -1,0 +1,14 @@
+# インベントリの見本。環境ごとに local.yml、dev.yml、stg.yml、prd.yml を作って使う。
+all:
+  children:
+    # 受け側
+    lgtm:
+      hosts:
+        monitor-stg.local:
+    # 送る側
+    claude_client:
+      hosts:
+        localhost:
+          ansible_connection: local
+      vars:
+        otlp_endpoint: http://monitor-stg.local:4317
