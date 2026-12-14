@@ -29,3 +29,23 @@ logs:
 # Grafana をブラウザで開く
 open:
     open http://localhost:3000
+
+# 個別構成の compose.yaml の構文をチェックする
+mon-check:
+    docker compose -f monitoring/compose.yaml config --quiet
+
+# 個別構成を起動する
+mon-up:
+    docker compose -f monitoring/compose.yaml up -d --wait
+
+# 個別構成を起動して今のコンテナにも転送する
+mon-up-forward:
+    docker compose -f monitoring/compose.yaml -f monitoring/compose.forward.yaml up -d --wait
+
+# 個別構成を停止する (データは残る)
+mon-down:
+    docker compose -f monitoring/compose.yaml down
+
+# 個別構成のログを追う
+mon-logs:
+    docker compose -f monitoring/compose.yaml logs -f

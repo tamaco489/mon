@@ -1,0 +1,78 @@
+# Claude Code のテレメトリーを受ける個別構成。版は grafana/otel-lgtm:0.43.0 の中身にそろえる
+name: telemetry-lab-monitoring
+
+# 全サービスに共通する設定
+x-common: &common
+  restart: unless-stopped
+  # Docker のログは初期値では上限なく増える
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  otel-collector:
+    <<: *common
+    image: otel/opentelemetry-collector:0.166.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${OTLP_GRPC_PORT:-14317}:4317" # OTLP gRPC
+      - "${BIND_ADDRESS:-127.0.0.1}:${OTLP_HTTP_PORT:-14318}:4318" # OTLP HTTP
+    volumes:
+      - ./otel-collector/config.yaml:/etc/otelcol/config.yaml:ro
+
+  # 認証がないためホストにポートを開けない (Loki と Tempo も同じ)
+  prometheus:
+    <<: *common
+    image: prom/prometheus:v3.16.0
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yaml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.enable-otlp-receiver"
+    volumes:
+      - ./prometheus/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - prometheus-data:/prometheus
+
+  loki:
+    <<: *common
+    image: grafana/loki:3.7.11
+    command: ["-config.file=/etc/loki/config.yaml"]
+    volumes:
+      - ./loki/config.yaml:/etc/loki/config.yaml:ro
+      - loki-data:/loki
+
+  tempo:
+    <<: *common
+    image: grafana/tempo:3.1.1
+    command: ["-target=all", "-config.file=/etc/tempo/config.yaml"]
+    volumes:
+      - ./tempo/config.yaml:/etc/tempo/config.yaml:ro
+      - tempo-data:/var/tempo
+
+  grafana:
+    <<: *common
+    image: grafana/grafana:13.3.2
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${GRAFANA_PORT:-13000}:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      # 初回の起動だけに効く
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:-admin}"
+      # 版を固定していないプラグインを起動時に取得しないようにする
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      # 利用状況の送信と更新の確認を止める
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
+      - ../dashboards/provider.yaml:/etc/grafana/provisioning/dashboards/provider.yaml:ro
+      - ../dashboards:/etc/telemetry-lab/dashboards:ro
+
+volumes:
+  prometheus-data:
+  loki-data:
+  tempo-data:
+  grafana-data:

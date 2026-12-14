@@ -1,0 +1,8 @@
+# compose.yaml に重ねて今のコンテナにも転送する
+services:
+  otel-collector:
+    command:
+      - "--config=/etc/otelcol/config.yaml"
+      - "--config=/etc/otelcol/forward.yaml"
+    volumes:
+      - ./otel-collector/forward.yaml:/etc/otelcol/forward.yaml:ro
