@@ -101,4 +101,4 @@ The dashboard cannot be saved from the Grafana UI. To change it, edit `dashboard
 
 ## Documents
 
-There are no individual documents yet. They will be listed here as they are added.
+- [Self-composed stack](./self-hosted.md): layout and versions of the setup that runs each component separately
