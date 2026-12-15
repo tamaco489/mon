@@ -89,17 +89,14 @@ The settings take effect the next time Claude Code starts.
 
 Open "Claude Code Usage" from Dashboards in Grafana. The panel titles and descriptions are in Japanese.
 
-| Section              | What it shows                                                               |
-| -------------------- | --------------------------------------------------------------------------- |
-| Overview             | Cost, tokens, cache rate, session count, tool failure rate, API errors      |
-| Cost                 | Daily cost by model, cost by repository, cost per request, cost breakdown   |
-| Effort               | Daily requests by effort level, summary by effort level, effort per request |
-| Tokens               | Daily tokens by type, tokens by model                                       |
-| Context              | Daily maximum context size, daily compaction count                          |
-| Sessions and time    | Daily session count, active time                                            |
-| Tools and API errors | Failure rate and duration per tool, API errors by status, blocked tools     |
-| Subagents and hooks  | Subagents by type and model, hook runs by event and target                  |
-| MCP servers          | MCP server connections                                                      |
+| Tab              | What it shows                                                                                                                                                               |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Overview         | Cost, tokens, cache rate, session count, tool failure rate, API errors                                                                                                      |
+| Cost and tokens  | Daily cost by model, cost by repository, cost per request, cost breakdown, daily tokens by type, tokens by model                                                            |
+| Cache            | Daily input breakdown (cache rate), cache rate by caller, cache rate by model, requests with a low cache rate                                                               |
+| Usage            | Daily session count, active time, daily maximum context size, daily compaction count, and three effort panels (daily requests, summary by effort level, effort per request) |
+| Tools and errors | Failure rate and duration per tool, API errors by status, blocked tools                                                                                                     |
+| Extensions       | Subagents by type and model, hook runs by event and target, MCP server connections                                                                                          |
 
 The dashboard cannot be saved from the Grafana UI. To change it, edit `dashboards/claude-code.json`; changes appear within seconds. If they do not, run `just restart`.
 
