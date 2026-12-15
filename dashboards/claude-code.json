@@ -691,7 +691,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sort_desc(sum by (kind) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | label_format kind=`{{ if hasPrefix \"agent:\" .query_source }}サブエージェント{{ else if or (eq .query_source \"repl_main_thread\") (eq .query_source \"sdk\") }}メインの会話{{ else if eq .query_source \"prompt_suggestion\" }}次の入力の提案{{ else if eq .query_source \"away_summary\" }}離席後の要約{{ else if eq .query_source \"compact\" }}会話の圧縮{{ else if eq .query_source \"generate_session_title\" }}タイトルの作成{{ else if eq .query_source \"plugin_model_complete\" }}プラグインの呼び出し{{ else }}その他{{ end }}` | unwrap cost_usd [$__range])))",
+          "expr": "sort_desc(sum by (kind) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | label_format kind=`{{ if hasPrefix \"agent:\" .query_source }}サブエージェント{{ else if or (hasPrefix \"repl_main_thread\" .query_source) (eq .query_source \"sdk\") }}メインの会話{{ else if eq .query_source \"prompt_suggestion\" }}次の入力の提案{{ else if eq .query_source \"away_summary\" }}離席後の要約{{ else if eq .query_source \"compact\" }}会話の圧縮{{ else if eq .query_source \"generate_session_title\" }}タイトルの作成{{ else if eq .query_source \"plugin_model_complete\" }}プラグインの呼び出し{{ else }}その他{{ end }}` | unwrap cost_usd [$__range])))",
           "queryType": "instant",
           "editorMode": "code",
           "legendFormat": "{{kind}}"
@@ -765,7 +765,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "count by (day, effort) (sum by (day, effort, prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` [$__range])))",
+          "expr": "count by (day, effort) (sum by (day, effort, prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` [$__range])))",
           "queryType": "instant",
           "editorMode": "code"
         }
@@ -938,7 +938,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "count by (effort, order) (sum by (effort, order, prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` [$__range])))",
+          "expr": "count by (effort, order) (sum by (effort, order, prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` [$__range])))",
           "queryType": "instant",
           "editorMode": "code"
         },
@@ -948,7 +948,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (effort, order) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` | unwrap cost_usd [$__range]))",
+          "expr": "sum by (effort, order) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` | unwrap cost_usd [$__range]))",
           "queryType": "instant",
           "editorMode": "code"
         },
@@ -958,7 +958,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (effort, order) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` | unwrap cost_usd [$__range])) / count by (effort, order) (sum by (effort, order, prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` [$__range])))",
+          "expr": "sum by (effort, order) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` | unwrap cost_usd [$__range])) / count by (effort, order) (sum by (effort, order, prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` [$__range])))",
           "queryType": "instant",
           "editorMode": "code"
         },
@@ -968,7 +968,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (effort, order) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` [$__range])) / count by (effort, order) (sum by (effort, order, prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` [$__range])))",
+          "expr": "sum by (effort, order) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` [$__range])) / count by (effort, order) (sum by (effort, order, prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` [$__range])))",
           "queryType": "instant",
           "editorMode": "code"
         }
@@ -1148,7 +1148,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))",
+          "expr": "topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))",
           "queryType": "instant",
           "editorMode": "code"
         },
@@ -1158,7 +1158,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (prompt_id, effort, vcs_repository_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" [$__range])) and on (prompt_id) topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))",
+          "expr": "sum by (prompt_id, effort, vcs_repository_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" [$__range])) and on (prompt_id) topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))",
           "queryType": "instant",
           "editorMode": "code"
         },
@@ -1168,7 +1168,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (prompt_id, effort, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | unwrap cost_usd [$__range])) and on (prompt_id) topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))",
+          "expr": "sum by (prompt_id, effort, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | unwrap cost_usd [$__range])) and on (prompt_id) topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))",
           "queryType": "instant",
           "editorMode": "code"
         },
@@ -1178,7 +1178,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "max by (prompt_id) (first_over_time({service_name=\"claude-code\"} | event_name=\"user_prompt\" | vcs_repository_name=~\"$repo\" | unwrap prompt_length [$__range]) by (prompt_id)) and on (prompt_id) topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))",
+          "expr": "max by (prompt_id) (first_over_time({service_name=\"claude-code\"} | event_name=\"user_prompt\" | vcs_repository_name=~\"$repo\" | unwrap prompt_length [$__range]) by (prompt_id)) and on (prompt_id) topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))",
           "queryType": "instant",
           "editorMode": "code"
         },
@@ -1188,7 +1188,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "(sum by (prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" [$__range])) and on (prompt_id) topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))) or (sum by (prompt_id) (topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))) * 0)",
+          "expr": "(sum by (prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" [$__range])) and on (prompt_id) topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))) or (sum by (prompt_id) (topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))) * 0)",
           "queryType": "instant",
           "editorMode": "code"
         }
@@ -1530,7 +1530,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "max by (day) (max_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=\"repl_main_thread\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` | label_format context=`{{ add (int .input_tokens) (int .cache_read_tokens) (int .cache_creation_tokens) }}` | unwrap context [$__range]))",
+          "expr": "max by (day) (max_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` | label_format context=`{{ add (int .input_tokens) (int .cache_read_tokens) (int .cache_creation_tokens) }}` | unwrap context [$__range]))",
           "queryType": "instant",
           "editorMode": "code"
         }
