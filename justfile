@@ -68,3 +68,7 @@ ansible-setup:
 # 受け側を設定する (例: just ansible-lgtm local)。インベントリと秘密は ansible/ の git の対象外のファイルを使う
 ansible-lgtm env:
     ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-core==2.19.15 ansible-playbook -i ansible/inventories/{{env}}.yaml ansible/playbooks/site.yaml -e @ansible/secrets/{{env}}.yaml
+
+# Ansible の静的検査をする (CI と同じ設定。collection は先に just ansible-setup で入れる)
+ansible-lint:
+    ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-lint==26.11.1 --with ansible-core==2.19.15 ansible-lint ansible/playbooks ansible/roles
