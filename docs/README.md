@@ -37,7 +37,7 @@ The container image is pinned in `compose.yaml` and the Ansible tools in `ansibl
 
 | Tool              | Version | Used for                                                                                       |
 | ----------------- | ------- | ---------------------------------------------------------------------------------------------- |
-| Claude Code       | 2.1.346 | The source of the telemetry                                                                    |
+| Claude Code       | 2.1.347 | The source of the telemetry                                                                    |
 | Docker            | 29.8.2  | Running the container                                                                          |
 | Docker Compose    | 5.5.0   | Defining the container (`compose.yaml`)                                                        |
 | grafana/otel-lgtm | 0.43.0  | The image containing the Collector, Prometheus, Loki, Tempo and Grafana (pinned)               |
@@ -87,7 +87,7 @@ The settings take effect the next time Claude Code starts.
 
 ### 3. View the dashboard
 
-Open "Claude Code Usage" from Dashboards in Grafana. The panel titles and descriptions are in Japanese.
+Open "Claude Code Usage" from Dashboards in Grafana. The dashboard name and tab names are in English, and the panel titles and descriptions are in Japanese.
 
 | Tab              | What it shows                                                                                                                                                               |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
