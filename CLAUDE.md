@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 概要
 
-Claude Code のテレメトリーを OTLP で受けて可視化するための検証環境。現在は第 1 段階で MacBook のローカルで試している。アプリケーションコードはなく実体は `compose.yaml`、操作用の `justfile`、Grafana のダッシュボード (`dashboards/`) だけ (ビルド・lint・テストはない)。
+Claude Code のテレメトリーを OTLP で受けて可視化するための検証環境。現在は第 1 段階で MacBook のローカルで試している。アプリケーションコードはなく実体は `compose.yaml`、操作用の `justfile`、Grafana のダッシュボード (`dashboards/`)、個別構成 (`monitoring/`)、Ansible (`ansible/`) と文書 (`docs/`)。ビルドとテストはなく検査は `ansible/` の静的検査 (CI の `ci-ansible`) だけ。
 
 ## コマンド
 
@@ -33,7 +33,7 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 | 4318   | OTLP HTTP                            |
 | 3000   | Grafana (<http://localhost:3000>)    |
 
-送信側 (Claude Code) の設定は `~/.claude/settings.json` の `env` にある。このリポジトリには含まれていない。
+送信側 (Claude Code) の設定は `~/.claude/settings.json` の `env` にある。実際の設定はこのリポジトリには含まれない。設定例は [docs/README.ja.md](docs/README.ja.md) にあり Ansible の `claude_client` ロールで配れる (`just ansible-client <環境>`)。
 
 コンポーネントを個別に立てる構成は `monitoring/` にある (`just mon-up`。[docs/self-hosted.ja.md](docs/self-hosted.ja.md))。
 
@@ -47,17 +47,17 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 
 規約は `.claude/rules/` にあってすべて読み込まれる。**このファイルには規約を再掲しない。**
 
-| ファイル                                  | 内容                                        |
-| ----------------------------------------- | ------------------------------------------- |
-| `.claude/rules/code/ansible.md`           | Ansible の書き方 (非推奨の書き方を含む)     |
-| `.claude/rules/code/dashboard.md`         | ダッシュボードの編集、クエリの書き方、確認  |
-| `.claude/rules/code/github-actions.md`    | GitHub Actions のワークフローの書き方       |
-| `.claude/rules/code/comments.md`          | コードのコメントの書き方                    |
-| `.claude/rules/code/justfile.md`          | justfile とシェルの書き方                   |
-| `.claude/rules/docs/documents.md`         | `docs/` の文書の書き方 (日英の両方を揃える) |
-| `.claude/rules/github/labels.md`          | ラベルの一覧                                |
-| `.claude/rules/verification/telemetry.md` | テレメトリーの数字の確かめ方                |
-| `.claude/rules/writing/japanese.md`       | 日本語の書き方 (読点と句点)                 |
+| ファイル                                  | 内容                                               |
+| ----------------------------------------- | -------------------------------------------------- |
+| `.claude/rules/code/ansible.md`           | Ansible の書き方 (非推奨の書き方を含む)            |
+| `.claude/rules/code/dashboard.md`         | ダッシュボードの編集、クエリ、パネルの書き方、確認 |
+| `.claude/rules/code/github-actions.md`    | GitHub Actions のワークフローの書き方              |
+| `.claude/rules/code/comments.md`          | コードのコメントの書き方                           |
+| `.claude/rules/code/justfile.md`          | justfile とシェルの書き方                          |
+| `.claude/rules/docs/documents.md`         | `docs/` の文書の書き方 (日英の両方を揃える)        |
+| `.claude/rules/github/labels.md`          | ラベルの一覧                                       |
+| `.claude/rules/verification/telemetry.md` | テレメトリーの数字の確かめ方                       |
+| `.claude/rules/writing/japanese.md`       | 日本語の書き方 (読点と句点)                        |
 
 `docs/` は規約ではなく現状の説明を持つ ([docs/README.ja.md](docs/README.ja.md) に目的、使い方、送信側の設定がある)。**構成を変えたら英語と日本語の両方を一緒に更新する。**
 
