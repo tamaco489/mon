@@ -1,0 +1,43 @@
+- name: Create the settings directory
+  ansible.builtin.file:
+    path: "{{ claude_client_settings_path | dirname }}"
+    state: directory
+    mode: "0755"
+
+- name: Check the settings file
+  ansible.builtin.stat:
+    path: "{{ claude_client_settings_path }}"
+  register: claude_client_stat
+
+- name: Read the settings file
+  ansible.builtin.slurp:
+    src: "{{ claude_client_settings_path }}"
+  register: claude_client_slurp
+  when: claude_client_stat.stat.exists
+
+- name: Read the current settings
+  ansible.builtin.set_fact:
+    claude_client_current: "{{ claude_client_slurp.content | b64decode | from_json if claude_client_stat.stat.exists else {} }}"
+
+# env のキーだけを足して env 以外の設定と env のほかのキーは残す
+# combine は両辺が等しいと右辺の順序を返し実行のたびに順序が変わるため env の順序を自分で決める
+# 順序は claude_client_env と送り先とそれ以外のキーの順にする
+- name: Merge the env keys
+  ansible.builtin.set_fact:
+    claude_client_settings: >-
+      {{
+        claude_client_current
+        | combine({'env': (claude_client_env | combine({'OTEL_EXPORTER_OTLP_ENDPOINT': claude_client_otlp_endpoint}))
+          | combine((claude_client_current.env | default({}))
+            | dict2items
+            | rejectattr('key', 'in', claude_client_env.keys() | list + ['OTEL_EXPORTER_OTLP_ENDPOINT'])
+            | items2dict)})
+      }}
+
+# to_nice_json は既定でキーを並べ替えて日本語をエスケープするため両方を止める
+- name: Write the settings file
+  ansible.builtin.copy:
+    content: "{{ claude_client_settings | to_nice_json(indent=2, sort_keys=False, ensure_ascii=False) }}\n"
+    dest: "{{ claude_client_settings_path }}"
+    mode: "0644"
+    backup: true

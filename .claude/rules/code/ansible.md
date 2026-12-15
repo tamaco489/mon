@@ -83,6 +83,15 @@
 - キーは `name` を先頭にして `block` `rescue` `always` を最後に置く (`key-order`)。
 - Jinja は `{{ var | filter }}` のように括弧の内側と演算子の前後にスペースを入れる (`jinja[spacing]`)。
 
+## JSON の設定ファイルを書く
+
+- 既存の設定を読み込んで必要なキーだけを足して書き戻す。丸ごと上書きしない。
+- `to_nice_json` には `sort_keys=False` と `ensure_ascii=False` を付ける。
+  - 既定ではキーを並べ替えて日本語をエスケープするため差分が大きくなる。
+- `copy` に `backup: true` を付ける。変更があるときだけ元のファイルが残る。
+- `combine` を使うときはキーの順序に注意する。両辺が等しいと右辺の順序を返し実行のたびに順序が変わって冪等でなくなる。順序を自分で決める。
+- 本物の設定ファイルではなくコピーで試す。
+
 ## 秘密
 
 - 秘密は git の対象外のファイル (`ansible/secrets/<環境>.yaml`) に書いて `-e @ファイル` で渡す。
@@ -117,7 +126,7 @@
 ## このプロジェクトで決めていること
 
 - ansible-core は `ansible/requirements.txt` で版を固定して `uvx --from ansible-core==<版>` で実行する。コレクションは `ansible/requirements.yaml` で版を固定して `ansible/collections/` に入れる (git の対象外)。
-- 実行は `just ansible-setup` と `just ansible-lgtm <環境>` と `just ansible-check <環境>` から行う。
+- 実行は `just ansible-setup` と `just ansible-lgtm <環境>` と `just ansible-check <環境>` と `just ansible-client <環境>` から行う。
 - プレイとタスクの `name` は英語の命令形にする。コメントと `fail_msg` は日本語で書く。
 - `ansible.cfg` には既定値と違う設定だけを書く。
 - Mac で試すときは `inventories/local/` (git の対象外) で配置先とポートと Compose のプロジェクト名を使い捨てにする。動いている `telemetry-lab-monitoring` と `telemetry-lab-lgtm` に触れないため。

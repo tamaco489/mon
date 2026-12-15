@@ -1,0 +1,16 @@
+# 書き込む設定ファイル
+claude_client_settings_path: ~/.claude/settings.json
+
+# 設定ファイルの env に入れるキー (送り先の OTEL_EXPORTER_OTLP_ENDPOINT は claude_client_otlp_endpoint で渡す)
+claude_client_env:
+  CLAUDE_CODE_ENABLE_TELEMETRY: "1"
+  CLAUDE_CODE_ENHANCED_TELEMETRY_BETA: "1"
+  OTEL_METRICS_EXPORTER: otlp
+  OTEL_LOGS_EXPORTER: otlp
+  OTEL_TRACES_EXPORTER: otlp
+  OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+  OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: cumulative
+  OTEL_LOG_TOOL_DETAILS: "1"
+  OTEL_METRICS_INCLUDE_REPOSITORY: "true"
+
+# claude_client_otlp_endpoint は環境ごとに違うため既定値を置かない (inventories/<環境>/group_vars/ で渡す)

@@ -64,6 +64,9 @@ just ansible-lgtm local
 | `ansible/secrets/<環境>.yaml`                     | `lgtm_grafana_admin_password` (Grafana の管理者のパスワード) |
 
 - 受け側を変えずに差分だけ見るときは `just ansible-check <環境>` を実行します。設定ファイルと環境ファイルを比べます。コンテナの起動は行いません。
+- `claude_client` ロールは送る側の `~/.claude/settings.json` の `env` にテレメトリーのキーを設定します。実行は `just ansible-client <環境>` で差分だけ見るときは `just ansible-client-check <環境>` です。
+  - `env` 以外の設定と `env` のほかのキーは残ります。変更するときは元のファイルが隣にバックアップとして残ります。
+  - 送り先は `ansible/inventories/<環境>/group_vars/claude_client.yaml` の `claude_client_otlp_endpoint` に書きます。
 - 設定ファイルが変わったときだけコンテナを作り直します。変わっていなければ 2 回目の実行で変更はありません。
 - `ansible-core` と `community.docker` の版は `ansible/requirements.txt` と `ansible/requirements.yaml` で固定しています。
 - Docker のインストールと名前解決 (`avahi-daemon`) は専用 PC を用意してから足します。

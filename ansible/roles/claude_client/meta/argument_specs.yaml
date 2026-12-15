@@ -1,0 +1,26 @@
+# ロールの引数の検証。default は defaults/main.yaml と同じ値にする
+argument_specs:
+  main:
+    short_description: Claude Code の設定ファイルの env にテレメトリーの送り先と設定を書く
+    options:
+      claude_client_settings_path:
+        type: str
+        default: ~/.claude/settings.json
+        description: 書き込む設定ファイル。存在すれば env 以外の設定を残す
+      claude_client_env:
+        type: dict
+        default:
+          CLAUDE_CODE_ENABLE_TELEMETRY: "1"
+          CLAUDE_CODE_ENHANCED_TELEMETRY_BETA: "1"
+          OTEL_METRICS_EXPORTER: otlp
+          OTEL_LOGS_EXPORTER: otlp
+          OTEL_TRACES_EXPORTER: otlp
+          OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+          OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: cumulative
+          OTEL_LOG_TOOL_DETAILS: "1"
+          OTEL_METRICS_INCLUDE_REPOSITORY: "true"
+        description: 設定ファイルの env に入れるキー。送り先は含めない
+      claude_client_otlp_endpoint:
+        type: str
+        required: true
+        description: テレメトリーの送り先 (OTEL_EXPORTER_OTLP_ENDPOINT)。例は http://192.0.2.10:4317
