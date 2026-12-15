@@ -6,7 +6,7 @@
 
 A sandbox for receiving Claude Code telemetry locally and visualizing it in Grafana.
 
-Claude Code can send metrics, logs (events) and traces in the OpenTelemetry format. This repository runs everything needed to receive, store and display them in a single container.
+Claude Code can send metrics, logs (events) and traces in the OpenTelemetry format. This repository runs everything needed to receive, store and display them as five containers with Docker Compose.
 
 ```text
 Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
@@ -49,15 +49,15 @@ The container image is pinned in `compose.yaml` and the Ansible tools in `ansibl
 
 ## Usage
 
-### 1. Start the container
+### 1. Start the containers
 
 ```sh
 just up
 ```
 
-Grafana opens at <http://localhost:3000>. The initial username and password are both `admin`.
+Grafana opens at <http://localhost:13000> (`just open`). The initial username and password are both `admin`. Set the password in `monitoring/.env` (see `monitoring/.env.example`).
 
-Use `just down` to stop it. The data stays in the `lgtm-data` volume. Be careful with `docker compose down -v`, which deletes the data as well.
+Use `just down` to stop it. The data stays in named volumes. Be careful with `docker compose down -v`, which deletes the data as well.
 
 ### 2. Send telemetry from Claude Code
 
@@ -72,7 +72,7 @@ Add the following to `env` in `~/.claude/settings.json`. Telemetry from all of y
     "OTEL_LOGS_EXPORTER": "otlp",
     "OTEL_TRACES_EXPORTER": "otlp",
     "OTEL_EXPORTER_OTLP_PROTOCOL": "grpc",
-    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:4317",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:14317",
     "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE": "cumulative",
     "OTEL_LOG_TOOL_DETAILS": "1",
     "OTEL_METRICS_INCLUDE_REPOSITORY": "true"
@@ -102,4 +102,4 @@ The dashboard cannot be saved from the Grafana UI. To change it, edit `dashboard
 
 ## Documents
 
-- [Self-composed stack](./self-hosted.md): layout and versions of the setup that runs each component separately
+- [Monitoring stack](./self-hosted.md): layout, versions and Ansible deployment of the stack

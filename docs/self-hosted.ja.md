@@ -1,8 +1,8 @@
-# 個別構成
+# 監視の構成
 
 [English](./self-hosted.md) | [日本語](./self-hosted.ja.md)
 
-Collector、Prometheus、Loki、Tempo、Grafana を個別のコンテナで動かす構成です。MacBook では今のコンテナと重ならないポートで並べて起動できます。
+Collector、Prometheus、Loki、Tempo、Grafana を個別のコンテナで動かす構成です。`monitoring/compose.yaml` で起動します。
 
 ## 置き場所
 
@@ -29,10 +29,10 @@ Collector、Prometheus、Loki、Tempo、Grafana を個別のコンテナで動�
 ## 使い方
 
 ```sh
-just mon-up
+just up
 ```
 
-<http://localhost:13000> で Grafana が開きます。止めるときは `just mon-down` を使います。データは名前付きボリュームに残ります。
+<http://localhost:13000> で Grafana が開きます。止めるときは `just down` を使います。データは名前付きボリュームに残ります。
 
 | ポート | 用途      |
 | ------ | --------- |
@@ -40,9 +40,7 @@ just mon-up
 | 14318  | OTLP HTTP |
 | 13000  | Grafana   |
 
-Claude Code から送るには `OTEL_EXPORTER_OTLP_ENDPOINT` を `http://localhost:14317` に変えて起動し直します。
-
-`just mon-up-forward` で起動すると受けたデータを今のコンテナ (4317) にも送ります。試験用のデータを送る前に `just mon-up` で起動し直してください。今のデータに混ざるためです。
+Claude Code から送るには `OTEL_EXPORTER_OTLP_ENDPOINT` を `http://localhost:14317` にして起動し直します。
 
 アドレス、ポート、Grafana のパスワードは `monitoring/.env` で変えます (見本は `monitoring/.env.example`)。初期のユーザー名とパスワードはどちらも `admin` です。
 
