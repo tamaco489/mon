@@ -1,5 +1,5 @@
 # Claude Code のテレメトリーを受ける監視の構成。版は grafana/otel-lgtm:0.43.0 の中身にそろえる
-name: telemetry-lab-monitoring
+name: mon
 
 # 全サービスに共通する設定
 x-common: &common
@@ -69,10 +69,19 @@ services:
       - grafana-data:/var/lib/grafana
       - ./grafana/datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
       - ../dashboards/provider.yaml:/etc/grafana/provisioning/dashboards/provider.yaml:ro
-      - ../dashboards:/etc/telemetry-lab/dashboards:ro
+      - ../dashboards:/etc/mon/dashboards:ro
 
+# ボリュームとネットワークの名前は Compose の既定だと <プロジェクト名>_<名前> で区切りが _ になるため明示する
 volumes:
   prometheus-data:
+    name: mon-prometheus-data
   loki-data:
+    name: mon-loki-data
   tempo-data:
+    name: mon-tempo-data
   grafana-data:
+    name: mon-grafana-data
+
+networks:
+  default:
+    name: mon-default
