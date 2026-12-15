@@ -3220,6 +3220,468 @@
             }
           }
         }
+      },
+      "panel-36": {
+        "kind": "Panel",
+        "spec": {
+          "id": 36,
+          "title": "呼び出し元別のキャッシュ率",
+          "description": "どの呼び出しでキャッシュが効いていないかが分かる。\n\nキャッシュ率は入力のうちキャッシュから読み込めた割合。区分はコストの内訳と同じ。入力が短い呼び出し (プラグインなど) はキャッシュの対象にならず 0% になる。",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "loki",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "loki"
+                      },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sort_desc(sum by (kind) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\"  | label_format kind=`{{ if hasPrefix \"agent:\" .query_source }}サブエージェント{{ else if or (hasPrefix \"repl_main_thread\" .query_source) (eq .query_source \"sdk\") }}メインの会話{{ else if eq .query_source \"prompt_suggestion\" }}次の入力の提案{{ else if eq .query_source \"away_summary\" }}離席後の要約{{ else if eq .query_source \"compact\" }}会話の圧縮{{ else if eq .query_source \"generate_session_title\" }}タイトルの作成{{ else if eq .query_source \"plugin_model_complete\" }}プラグインの呼び出し{{ else }}その他{{ end }}` | unwrap cache_read_tokens [$__range])) / (sum by (kind) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\"  | label_format kind=`{{ if hasPrefix \"agent:\" .query_source }}サブエージェント{{ else if or (hasPrefix \"repl_main_thread\" .query_source) (eq .query_source \"sdk\") }}メインの会話{{ else if eq .query_source \"prompt_suggestion\" }}次の入力の提案{{ else if eq .query_source \"away_summary\" }}離席後の要約{{ else if eq .query_source \"compact\" }}会話の圧縮{{ else if eq .query_source \"generate_session_title\" }}タイトルの作成{{ else if eq .query_source \"plugin_model_complete\" }}プラグインの呼び出し{{ else }}その他{{ end }}` | unwrap input_tokens [$__range])) + sum by (kind) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\"  | label_format kind=`{{ if hasPrefix \"agent:\" .query_source }}サブエージェント{{ else if or (hasPrefix \"repl_main_thread\" .query_source) (eq .query_source \"sdk\") }}メインの会話{{ else if eq .query_source \"prompt_suggestion\" }}次の入力の提案{{ else if eq .query_source \"away_summary\" }}離席後の要約{{ else if eq .query_source \"compact\" }}会話の圧縮{{ else if eq .query_source \"generate_session_title\" }}タイトルの作成{{ else if eq .query_source \"plugin_model_complete\" }}プラグインの呼び出し{{ else }}その他{{ end }}` | unwrap cache_read_tokens [$__range])) + sum by (kind) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\"  | label_format kind=`{{ if hasPrefix \"agent:\" .query_source }}サブエージェント{{ else if or (hasPrefix \"repl_main_thread\" .query_source) (eq .query_source \"sdk\") }}メインの会話{{ else if eq .query_source \"prompt_suggestion\" }}次の入力の提案{{ else if eq .query_source \"away_summary\" }}離席後の要約{{ else if eq .query_source \"compact\" }}会話の圧縮{{ else if eq .query_source \"generate_session_title\" }}タイトルの作成{{ else if eq .query_source \"plugin_model_complete\" }}プラグインの呼び出し{{ else }}その他{{ end }}` | unwrap cache_creation_tokens [$__range]))))",
+                        "queryType": "instant"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "bargauge",
+            "version": "",
+            "spec": {
+              "options": {
+                "displayMode": "basic",
+                "maxVizHeight": 32,
+                "minVizHeight": 16,
+                "namePlacement": "top",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": [],
+                  "fields": "",
+                  "values": true
+                },
+                "showUnfilled": true,
+                "sizing": "manual",
+                "text": {
+                  "titleSize": 14,
+                  "valueSize": 16
+                },
+                "valueMode": "color"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__data.fields.kind}",
+                  "unit": "percentunit",
+                  "decimals": 2,
+                  "min": 0,
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "max": 1
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-38": {
+        "kind": "Panel",
+        "spec": {
+          "id": 38,
+          "title": "日ごとの入力の内訳 (キャッシュ率)",
+          "description": "キャッシュが効いた日と崩れた日が分かる。\n\n入力を通常の入力、キャッシュの読み込み、キャッシュの書き込みに分けて日ごとの割合で表示する。キャッシュの読み込みの割合がキャッシュ率。日付は日本時間。使わなかった日は表示されない。",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "loki",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "loki"
+                      },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sum by (day) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` | unwrap input_tokens [$__range]))",
+                        "queryType": "instant"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "loki",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "loki"
+                      },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sum by (day) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` | unwrap cache_read_tokens [$__range]))",
+                        "queryType": "instant"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "loki",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "loki"
+                      },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sum by (day) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` | unwrap cache_creation_tokens [$__range]))",
+                        "queryType": "instant"
+                      }
+                    },
+                    "refId": "C",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "merge",
+                  "spec": {
+                    "options": {}
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true
+                      },
+                      "renameByName": {
+                        "Value #A": "通常の入力",
+                        "Value #B": "キャッシュの読み込み",
+                        "Value #C": "キャッシュの書き込み"
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "sortBy",
+                  "spec": {
+                    "options": {
+                      "sort": [
+                        {
+                          "field": "day"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "barchart",
+            "version": "",
+            "spec": {
+              "options": {
+                "barWidth": 0.7,
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "orientation": "auto",
+                "showValue": "never",
+                "stacking": "percent",
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "desc"
+                },
+                "xField": "day"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-37": {
+        "kind": "Panel",
+        "spec": {
+          "id": 37,
+          "title": "モデル別のキャッシュ率",
+          "description": "モデルによってキャッシュの効き方が違うかが分かる。\n\n補助の呼び出しが多いモデルは低く出ることがある。",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "loki",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "loki"
+                      },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sort_desc(sum by (model) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap cache_read_tokens [$__range])) / (sum by (model) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap input_tokens [$__range])) + sum by (model) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap cache_read_tokens [$__range])) + sum by (model) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap cache_creation_tokens [$__range]))))",
+                        "queryType": "instant"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "bargauge",
+            "version": "",
+            "spec": {
+              "options": {
+                "displayMode": "basic",
+                "maxVizHeight": 32,
+                "minVizHeight": 16,
+                "namePlacement": "top",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                  "calcs": [],
+                  "fields": "",
+                  "values": true
+                },
+                "showUnfilled": true,
+                "sizing": "manual",
+                "text": {
+                  "titleSize": 14,
+                  "valueSize": 16
+                },
+                "valueMode": "color"
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "displayName": "${__data.fields.model}",
+                  "unit": "percentunit",
+                  "min": 0,
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "max": 1
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-39": {
+        "kind": "Panel",
+        "spec": {
+          "id": 39,
+          "title": "キャッシュ率が低い依頼 (上位 10 件)",
+          "description": "キャッシュが効かなかった依頼を見つけて原因を追える。\n\n入力の合計が 10 万トークン以上の依頼のうちキャッシュ率が低い順。長く放置したあとの再開で低くなりやすい。日時は最初の API リクエストの時刻。依頼の本文は表示しない。",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "loki",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "loki"
+                      },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "min by (prompt_id, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])) and on (prompt_id, vcs_repository_name) bottomk(10, (sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_read_tokens [$__range])) / (sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap input_tokens [$__range])) + sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_read_tokens [$__range])) + sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_creation_tokens [$__range])))) and on (prompt_id, vcs_repository_name) ((sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap input_tokens [$__range])) + sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_read_tokens [$__range])) + sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_creation_tokens [$__range]))) > 100000))",
+                        "queryType": "instant"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "loki",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "loki"
+                      },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "bottomk(10, (sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_read_tokens [$__range])) / (sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap input_tokens [$__range])) + sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_read_tokens [$__range])) + sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_creation_tokens [$__range])))) and on (prompt_id, vcs_repository_name) ((sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap input_tokens [$__range])) + sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_read_tokens [$__range])) + sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_creation_tokens [$__range]))) > 100000))",
+                        "queryType": "instant"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "loki",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "loki"
+                      },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "(sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap input_tokens [$__range])) + sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_read_tokens [$__range])) + sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_creation_tokens [$__range]))) and on (prompt_id, vcs_repository_name) bottomk(10, (sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_read_tokens [$__range])) / (sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap input_tokens [$__range])) + sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_read_tokens [$__range])) + sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_creation_tokens [$__range])))) and on (prompt_id, vcs_repository_name) ((sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap input_tokens [$__range])) + sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_read_tokens [$__range])) + sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cache_creation_tokens [$__range]))) > 100000))",
+                        "queryType": "instant"
+                      }
+                    },
+                    "refId": "C",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "merge",
+                  "spec": {
+                    "options": {}
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true
+                      },
+                      "indexByName": {
+                        "Value #A": 0,
+                        "Value #B": 2,
+                        "Value #C": 3,
+                        "prompt_id": 4,
+                        "vcs_repository_name": 1
+                      },
+                      "renameByName": {
+                        "Value #A": "日時",
+                        "Value #B": "キャッシュ率",
+                        "Value #C": "入力の合計",
+                        "prompt_id": "依頼の ID",
+                        "vcs_repository_name": "リポジトリ"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "",
+            "spec": {
+              "options": {
+                "showHeader": true,
+                "sortBy": [
+                  {
+                    "desc": false,
+                    "displayName": "キャッシュ率"
+                  }
+                ]
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "日時"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "dateTimeAsIso"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "キャッシュ率"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "percentunit"
+                      },
+                      {
+                        "id": "decimals",
+                        "value": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "layout": {
@@ -3400,6 +3862,71 @@
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-13"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "TabsLayoutTab",
+            "spec": {
+              "title": "キャッシュ",
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 14,
+                        "height": 9,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-38"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 14,
+                        "y": 0,
+                        "width": 10,
+                        "height": 9,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-36"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 9,
+                        "width": 14,
+                        "height": 10,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-39"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 14,
+                        "y": 9,
+                        "width": 10,
+                        "height": 10,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-37"
                         }
                       }
                     }
