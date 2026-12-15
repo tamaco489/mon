@@ -4,24 +4,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 概要
 
-Claude Code のテレメトリーを OTLP で受けて可視化するための検証環境。現在は第 1 段階で MacBook のローカルで試している。アプリケーションコードはなく実体は `compose.yaml`、操作用の `justfile`、Grafana のダッシュボード (`dashboards/`)、個別構成 (`monitoring/`)、Ansible (`ansible/`) と文書 (`docs/`)。ビルドとテストはなく検査は `ansible/` の静的検査 (CI の `ci-ansible`) だけ。
+Claude Code のテレメトリーを OTLP で受けて可視化するための検証環境。現在は第 1 段階で MacBook のローカルで試している。アプリケーションコードはなく実体は監視の Compose (`monitoring/`)、操作用の `justfile`、Grafana のダッシュボード (`dashboards/`)、Ansible (`ansible/`) と文書 (`docs/`)。ビルドとテストはなく検査は `ansible/` の静的検査 (CI の `ci-ansible`) だけ。
 
 ## コマンド
 
 ```sh
 just          # レシピの一覧
-just check    # compose.yaml の構文チェック
+just check    # monitoring/compose.yaml の構文チェック
 just up       # 起動して healthy になるまで待つ (compose.yaml の変更もこれで反映)
+just open     # Grafana をブラウザで開く
 just logs     # ログを追う
 just restart  # 再起動 (compose.yaml の変更は反映されない)
 just down     # 停止 (データは残る)
 ```
 
-`docker compose down -v` は `lgtm-data` ボリュームごと蓄積データを消すので明示的に頼まれたときだけ使う。
+`docker compose down -v` は名前付きボリューム (`prometheus-data` など) ごと蓄積データを消すので明示的に頼まれたときだけ使う。
 
 ## 構成
 
-`grafana/otel-lgtm` の 1 コンテナ (`telemetry-lab-lgtm`) に Collector、Prometheus (メトリクス)、Loki (ログ)、Tempo (トレース)、Grafana がすべて入っている。
+Collector、Prometheus (メトリクス)、Loki (ログ)、Tempo (トレース)、Grafana の 5 コンテナを `monitoring/compose.yaml` (Compose のプロジェクト名 `telemetry-lab-monitoring`) で動かす。イメージの版は `grafana/otel-lgtm` の中身にそろえている。
 
 ```text
 Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
@@ -29,15 +30,15 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 
 | ポート | 用途                                 |
 | ------ | ------------------------------------ |
-| 4317   | OTLP gRPC (Claude Code からの送り先) |
-| 4318   | OTLP HTTP                            |
-| 3000   | Grafana (<http://localhost:3000>)    |
+| 14317  | OTLP gRPC (Claude Code からの送り先) |
+| 14318  | OTLP HTTP                            |
+| 13000  | Grafana (<http://localhost:13000>)   |
 
 送信側 (Claude Code) の設定は `~/.claude/settings.json` の `env` にある。実際の設定はこのリポジトリには含まれない。設定例は [docs/README.ja.md](docs/README.ja.md) にあり Ansible の `claude_client` ロールで配れる (`just ansible-client <環境>`)。
 
-コンポーネントを個別に立てる構成は `monitoring/` にある (`just mon-up`。[docs/self-hosted.ja.md](docs/self-hosted.ja.md))。
+`monitoring/` の構成と版は [docs/self-hosted.ja.md](docs/self-hosted.ja.md) にある。実際の値は git の対象外の `monitoring/.env` に書く (見本は `monitoring/.env.example`)。
 
-個別構成を Ansible で配る playbook は `ansible/` にある (`just ansible-lgtm <環境>`。書き方は `.claude/rules/code/ansible.md`)。
+監視の構成を Ansible で配る playbook は `ansible/` にある (`just ansible-lgtm <環境>`。書き方は `.claude/rules/code/ansible.md`)。
 
 `ansible/` を変えた PR は GitHub Actions (`ci-ansible`) が `ansible-lint` で検査する (ローカルは `just ansible-lint`)。
 
@@ -65,7 +66,7 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 
 - イメージに `latest` は使わず版を固定する。
 - ポートは `127.0.0.1` にだけ開ける (同じネットワークのほかの端末から見えないようにするため)。
-- 永続データはコンテナ内の `/data` (`lgtm-data` ボリューム) に置く。
+- 永続データは名前付きボリュームに置く (`prometheus-data` `loki-data` `tempo-data` `grafana-data`)。
 - テレメトリーには `user_email` やアカウント ID が付く。リポジトリは公開なので JSON やスクリーンショットに含めない。
 - 作業用の一時ファイルは `tmp/` に置く (git の対象外)。
 - `main` へ直接コミット・push しない。

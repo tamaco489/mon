@@ -10,7 +10,7 @@ Issue と PR に付ける GitHub のラベルと、コミットメッセージ�
 | ラベル       | 色        | 対象スコープ                                                                             |
 | ------------ | --------- | ---------------------------------------------------------------------------------------- |
 | `dashboards` | `#5319e7` | Grafana のダッシュボードと読み込みの設定 (`dashboards/` 配下)                            |
-| `monitoring` | `#1d76db` | 個別に立てる監視の Compose と設定 (`monitoring/` 配下)                                   |
+| `monitoring` | `#1d76db` | 監視の Compose と設定 (`monitoring/` 配下)                                               |
 | `ansible`    | `#b60205` | 受け側と送る側を設定する Ansible (`ansible/` 配下)                                       |
 | `ci`         | `#8ffdfe` | CI ワークフロー (`.github/workflows/ci-*.yaml`)                                          |
 | `claude`     | `#f49c51` | Claude Code の設定 (`CLAUDE.md`、`.claude/` 配下)                                        |

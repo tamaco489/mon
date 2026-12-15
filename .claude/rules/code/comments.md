@@ -1,6 +1,6 @@
 # コードのコメント
 
-`compose.yaml`、`justfile`、`dashboards/provider.yaml` などのコメントに適用する。
+`monitoring/compose.yaml`、`justfile`、`dashboards/provider.yaml` などのコメントに適用する。
 
 ## 書かないこと
 
