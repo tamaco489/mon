@@ -83,7 +83,7 @@ The settings take effect the next time Claude Code starts.
 
 ### 3. View the dashboard
 
-Open "Claude Code の利用状況" (Claude Code usage) from Dashboards in Grafana. The dashboard itself is in Japanese.
+Open "Claude Code Usage" from Dashboards in Grafana. The panel titles and descriptions are in Japanese.
 
 | Section              | What it shows                                                                                      |
 | -------------------- | -------------------------------------------------------------------------------------------------- |
