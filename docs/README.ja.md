@@ -6,7 +6,7 @@
 
 Claude Code のテレメトリーを手元で受け取って Grafana で可視化するための検証用リポジトリです。
 
-Claude Code はメトリクス、ログ (イベント)、トレースを OpenTelemetry の形式で送れます。このリポジトリではそれを受け取って保存し表示するまでの一式を 1 つのコンテナで動かします。
+Claude Code はメトリクス、ログ (イベント)、トレースを OpenTelemetry の形式で送れます。このリポジトリではそれを受け取って保存し表示するまでの一式を Docker Compose の 5 つのコンテナで動かします。
 
 ```text
 Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
@@ -43,7 +43,7 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 | grafana/otel-lgtm | 0.43.0     | Collector、Prometheus、Loki、Tempo、Grafana が入ったイメージ (固定)                    |
 | just              | 1.46.0     | 作業のレシピ (`just up`、`just down` など。`just` だけで一覧を表示する)                |
 | uv                | 0.9.26     | Ansible 関連のツールを版を指定して実行する (`uvx`)                                     |
-| ansible-core      | 2.19.15    | 個別構成を配る Ansible (固定。`ansible/requirements.txt`)                              |
+| ansible-core      | 2.19.15    | 監視の構成を配る Ansible (固定。`ansible/requirements.txt`)                            |
 | community.docker  | 5.4.2      | Ansible から Docker Compose を操作するコレクション (固定。`ansible/requirements.yaml`) |
 | ansible-lint      | 26.11.1    | `ansible/` の静的検査 (固定。`just ansible-lint` と CI)                                |
 
@@ -55,9 +55,9 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 just up
 ```
 
-<http://localhost:3000> で Grafana が開きます。初回のユーザー名とパスワードはどちらも `admin` です。
+<http://localhost:13000> で Grafana が開きます (`just open`)。初回のユーザー名とパスワードはどちらも `admin` です。パスワードは `monitoring/.env` で変えます (見本は `monitoring/.env.example`)。
 
-止めるときは `just down` を使います。データは `lgtm-data` ボリュームに残ります。`docker compose down -v` はデータごと消すので注意してください。
+止めるときは `just down` を使います。データは名前付きボリュームに残ります。`docker compose down -v` はデータごと消すので注意してください。
 
 ### 2. Claude Code から送る
 
@@ -72,7 +72,7 @@ just up
     "OTEL_LOGS_EXPORTER": "otlp",
     "OTEL_TRACES_EXPORTER": "otlp",
     "OTEL_EXPORTER_OTLP_PROTOCOL": "grpc",
-    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:4317",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:14317",
     "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE": "cumulative",
     "OTEL_LOG_TOOL_DETAILS": "1",
     "OTEL_METRICS_INCLUDE_REPOSITORY": "true"
@@ -102,4 +102,4 @@ Grafana の Dashboards から "Claude Code Usage" を開きます。ダッシュ
 
 ## ドキュメント
 
-- [個別構成](./self-hosted.ja.md): 各コンポーネントを個別に立てる構成の置き場所と版
+- [監視の構成](./self-hosted.ja.md): 構成の置き場所と版と Ansible での配り方

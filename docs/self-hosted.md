@@ -1,8 +1,8 @@
-# Self-composed stack
+# Monitoring stack
 
 [English](./self-hosted.md) | [日本語](./self-hosted.ja.md)
 
-A setup that runs the Collector, Prometheus, Loki, Tempo and Grafana in separate containers. On a MacBook it can run next to the current container, on different ports.
+The setup that runs the Collector, Prometheus, Loki, Tempo and Grafana in separate containers. It is started from `monitoring/compose.yaml`.
 
 ## Layout
 
@@ -29,10 +29,10 @@ They match the versions bundled in `grafana/otel-lgtm:0.43.0`, the combination t
 ## Usage
 
 ```sh
-just mon-up
+just up
 ```
 
-Grafana opens at <http://localhost:13000>. Use `just mon-down` to stop it. The data stays in named volumes.
+Grafana opens at <http://localhost:13000>. Use `just down` to stop it. The data stays in named volumes.
 
 | Port  | Used for  |
 | ----- | --------- |
@@ -40,9 +40,7 @@ Grafana opens at <http://localhost:13000>. Use `just mon-down` to stop it. The d
 | 14318 | OTLP HTTP |
 | 13000 | Grafana   |
 
-To send from Claude Code, change `OTEL_EXPORTER_OTLP_ENDPOINT` to `http://localhost:14317` and restart it.
-
-With `just mon-up-forward`, received data is also sent to the current container (4317). Restart with `just mon-up` before sending test data, or it will be mixed into the current data.
+To send from Claude Code, set `OTEL_EXPORTER_OTLP_ENDPOINT` to `http://localhost:14317` and restart it.
 
 Change the address, ports and Grafana password in `monitoring/.env` (see `monitoring/.env.example`). The initial username and password are both `admin`.
 
