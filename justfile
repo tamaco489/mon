@@ -2,6 +2,9 @@
 default:
     @just --list
 
+# ============================================================
+# 今のコンテナ (grafana/otel-lgtm の 1 コンテナ。ポートは 4317 / 4318 / 3000)
+# ============================================================
 # compose.yaml の構文をチェックする
 check:
     docker compose config --quiet
@@ -30,6 +33,10 @@ logs:
 open:
     open http://localhost:3000
 
+
+# ============================================================
+# 個別構成 (monitoring/ の 5 コンテナ。ポートは 14317 / 14318 / 13000)
+# ============================================================
 # 個別構成の compose.yaml の構文をチェックする
 mon-check:
     docker compose -f monitoring/compose.yaml config --quiet
@@ -49,3 +56,15 @@ mon-down:
 # 個別構成のログを追う
 mon-logs:
     docker compose -f monitoring/compose.yaml logs -f
+
+
+# ============================================================
+# Ansible (ansible/ の playbook で個別構成を配る)
+# ============================================================
+# Ansible の版を固定した環境で collection を入れる
+ansible-setup:
+    ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-core==2.19.15 ansible-galaxy collection install -r ansible/requirements.yaml -p ansible/collections
+
+# 受け側を設定する (例: just ansible-lgtm local)。インベントリと秘密は ansible/ の git の対象外のファイルを使う
+ansible-lgtm env:
+    ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-core==2.19.15 ansible-playbook -i ansible/inventories/{{env}}.yaml ansible/playbooks/site.yaml -e @ansible/secrets/{{env}}.yaml

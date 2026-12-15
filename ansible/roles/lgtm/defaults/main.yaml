@@ -1,0 +1,13 @@
+# 配置先 (このディレクトリの下に monitoring/ と dashboards/ を置く)
+lgtm_dest: /opt/telemetry-lab
+
+# Compose のプロジェクト名
+lgtm_project_name: telemetry-lab-monitoring
+
+# ホストに開けるアドレスとポート
+lgtm_bind_address: 127.0.0.1
+lgtm_otlp_grpc_port: 14317
+lgtm_otlp_http_port: 14318
+lgtm_grafana_port: 13000
+
+# lgtm_grafana_admin_password は秘密のため既定値を置かない (git の対象外のファイルで渡す)
