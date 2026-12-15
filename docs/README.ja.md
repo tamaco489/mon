@@ -33,15 +33,19 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 
 ## 利用ツール
 
-コンテナのイメージは `compose.yaml` で固定しています。それ以外は固定していないため動作を確かめたバージョンを書いています。
+コンテナのイメージは `compose.yaml` で固定しています。Ansible 関連は `ansible/` と `justfile` で固定しています。それ以外は固定していないため動作を確かめたバージョンを書いています。
 
-| ツール            | バージョン | 用途                                                                    |
-| ----------------- | ---------- | ----------------------------------------------------------------------- |
-| Claude Code       | 2.1.346    | テレメトリーの送信元                                                    |
-| Docker            | 29.8.2     | コンテナの実行                                                          |
-| Docker Compose    | 5.5.0      | コンテナの定義 (`compose.yaml`)                                         |
-| grafana/otel-lgtm | 0.43.0     | Collector、Prometheus、Loki、Tempo、Grafana が入ったイメージ (固定)     |
-| just              | 1.46.0     | 作業のレシピ (`just up`、`just down` など。`just` だけで一覧を表示する) |
+| ツール            | バージョン | 用途                                                                                   |
+| ----------------- | ---------- | -------------------------------------------------------------------------------------- |
+| Claude Code       | 2.1.346    | テレメトリーの送信元                                                                   |
+| Docker            | 29.8.2     | コンテナの実行                                                                         |
+| Docker Compose    | 5.5.0      | コンテナの定義 (`compose.yaml`)                                                        |
+| grafana/otel-lgtm | 0.43.0     | Collector、Prometheus、Loki、Tempo、Grafana が入ったイメージ (固定)                    |
+| just              | 1.46.0     | 作業のレシピ (`just up`、`just down` など。`just` だけで一覧を表示する)                |
+| uv                | 0.9.26     | Ansible 関連のツールを版を指定して実行する (`uvx`)                                     |
+| ansible-core      | 2.19.15    | 個別構成を配る Ansible (固定。`ansible/requirements.txt`)                              |
+| community.docker  | 5.4.2      | Ansible から Docker Compose を操作するコレクション (固定。`ansible/requirements.yaml`) |
+| ansible-lint      | 26.11.1    | `ansible/` の静的検査 (固定。`just ansible-lint` と CI)                                |
 
 ## 使い方
 
