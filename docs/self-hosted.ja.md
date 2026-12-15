@@ -55,13 +55,15 @@ just ansible-setup
 just ansible-lgtm local
 ```
 
-使う前に実際の値を git の対象外のファイルに書きます (見本は `ansible/inventories/example.yaml`)。
+使う前に実際の値を git の対象外のファイルに書きます (見本は `ansible/inventories/example/`)。
 
-| ファイル                          | 内容                                                         |
-| --------------------------------- | ------------------------------------------------------------ |
-| `ansible/inventories/<環境>.yaml` | 対象のホストとアドレス、ポート、配置先                       |
-| `ansible/secrets/<環境>.yaml`     | `lgtm_grafana_admin_password` (Grafana の管理者のパスワード) |
+| ファイル                                          | 内容                                                         |
+| ------------------------------------------------- | ------------------------------------------------------------ |
+| `ansible/inventories/<環境>/hosts.yaml`           | 対象のホスト                                                 |
+| `ansible/inventories/<環境>/group_vars/lgtm.yaml` | アドレス、ポート、配置先                                     |
+| `ansible/secrets/<環境>.yaml`                     | `lgtm_grafana_admin_password` (Grafana の管理者のパスワード) |
 
+- 受け側を変えずに差分だけ見るときは `just ansible-check <環境>` を実行します。設定ファイルと環境ファイルを比べます。コンテナの起動は行いません。
 - 設定ファイルが変わったときだけコンテナを作り直します。変わっていなければ 2 回目の実行で変更はありません。
 - `ansible-core` と `community.docker` の版は `ansible/requirements.txt` と `ansible/requirements.yaml` で固定しています。
 - Docker のインストールと名前解決 (`avahi-daemon`) は専用 PC を用意してから足します。
