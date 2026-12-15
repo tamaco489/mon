@@ -3,63 +3,39 @@ default:
     @just --list
 
 # ============================================================
-# 今のコンテナ (grafana/otel-lgtm の 1 コンテナ。ポートは 4317 / 4318 / 3000)
+# 監視の構成 (monitoring/ の 5 コンテナ。ポートは 14317 / 14318 / 13000)
 # ============================================================
-# compose.yaml の構文をチェックする
+# monitoring/compose.yaml の構文をチェックする
 check:
-    docker compose config --quiet
+    docker compose -f monitoring/compose.yaml config --quiet
 
 # コンテナを起動して使える状態になるまで待つ
 up:
-    docker compose up -d --wait
+    docker compose -f monitoring/compose.yaml up -d --wait
 
 # コンテナを停止する (データは残る)
 down:
-    docker compose down
+    docker compose -f monitoring/compose.yaml down
 
 # コンテナを再起動する (compose.yaml の変更は反映されない。反映は up)
 restart:
-    docker compose restart
+    docker compose -f monitoring/compose.yaml restart
 
 # コンテナの状態を表示する
 ps:
-    docker compose ps
+    docker compose -f monitoring/compose.yaml ps
 
 # ログを追う
 logs:
-    docker compose logs -f lgtm
+    docker compose -f monitoring/compose.yaml logs -f
 
 # Grafana をブラウザで開く
 open:
-    open http://localhost:3000
+    open http://localhost:13000
 
 
 # ============================================================
-# 個別構成 (monitoring/ の 5 コンテナ。ポートは 14317 / 14318 / 13000)
-# ============================================================
-# 個別構成の compose.yaml の構文をチェックする
-mon-check:
-    docker compose -f monitoring/compose.yaml config --quiet
-
-# 個別構成を起動する
-mon-up:
-    docker compose -f monitoring/compose.yaml up -d --wait
-
-# 個別構成を起動して今のコンテナにも転送する
-mon-up-forward:
-    docker compose -f monitoring/compose.yaml -f monitoring/compose.forward.yaml up -d --wait
-
-# 個別構成を停止する (データは残る)
-mon-down:
-    docker compose -f monitoring/compose.yaml down
-
-# 個別構成のログを追う
-mon-logs:
-    docker compose -f monitoring/compose.yaml logs -f
-
-
-# ============================================================
-# Ansible (ansible/ の playbook で個別構成を配る)
+# Ansible (ansible/ の playbook で監視の構成を配る)
 # ============================================================
 # Ansible の版を固定した環境で collection を入れる
 ansible-setup:

@@ -1,4 +1,4 @@
-# Claude Code のテレメトリーを受ける個別構成。版は grafana/otel-lgtm:0.43.0 の中身にそろえる
+# Claude Code のテレメトリーを受ける監視の構成。版は grafana/otel-lgtm:0.43.0 の中身にそろえる
 name: telemetry-lab-monitoring
 
 # 全サービスに共通する設定
