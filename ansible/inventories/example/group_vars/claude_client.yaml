@@ -1,0 +1,2 @@
+# 送り先は受け側のアドレスとポート。専用 PC ができるまでは決めない
+claude_client_otlp_endpoint: http://192.0.2.10:4317

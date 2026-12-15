@@ -1,0 +1,7 @@
+# 送る側 (手元の端末) を設定する
+- name: Set up the Claude Code client
+  hosts: claude_client
+  # ファクトは使わないため集めない
+  gather_facts: false
+  roles:
+    - claude_client

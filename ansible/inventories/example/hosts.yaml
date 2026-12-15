@@ -8,3 +8,9 @@ all:
       hosts:
         # Mac を相手にする場合は localhost にして接続を local にする
         monitor-stg.local:
+    # 送る側
+    claude_client:
+      hosts:
+        # 手元の端末は localhost にして接続を local にする
+        localhost:
+          ansible_connection: local
