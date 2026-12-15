@@ -8,6 +8,7 @@
 - 数秒で反映される。反映されないときは `just restart` を実行する。
   - `dashboards/` のないコミットに切り替えて戻すとフォルダーが作り直されてコンテナから見えなくなるため。
 - `uid` (`claude-code-usage`) は変えない。URL が変わるため。
+- 英語版 `dashboards/claude-code.en.json` (`uid` は `claude-code-usage-en`) を日本語版と同じ内容に揃える。パネルを変えたら両方を直す。
 
 ## クエリの書き方
 

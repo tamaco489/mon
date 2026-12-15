@@ -83,7 +83,7 @@ The settings take effect the next time Claude Code starts.
 
 ### 3. View the dashboard
 
-Open "Claude Code の利用状況" (Claude Code usage) from Dashboards in Grafana. The dashboard itself is in Japanese.
+Open "Claude Code Usage" from Dashboards in Grafana. The Japanese version "Claude Code の利用状況" is also provided. Grafana does not switch the dashboard language by its language setting, so open the one you want.
 
 | Section              | What it shows                                                                                      |
 | -------------------- | -------------------------------------------------------------------------------------------------- |
@@ -97,7 +97,7 @@ Open "Claude Code の利用状況" (Claude Code usage) from Dashboards in Grafan
 | Subagents and hooks  | Subagents by type and model, hook runs by event and target                                         |
 | MCP servers          | MCP server connections                                                                             |
 
-The dashboard cannot be saved from the Grafana UI. To change it, edit `dashboards/claude-code.json`; changes appear within seconds. If they do not, run `just restart`.
+The dashboard cannot be saved from the Grafana UI. To change it, edit `dashboards/claude-code.json` (Japanese) and `dashboards/claude-code.en.json` (English) together; changes appear within seconds. If they do not, run `just restart`.
 
 ## Documents
 

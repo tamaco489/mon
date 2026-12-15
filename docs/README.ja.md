@@ -83,7 +83,7 @@ just up
 
 ### 3. ダッシュボードを見る
 
-Grafana の Dashboards から「Claude Code の利用状況」を開きます。
+Grafana の Dashboards から「Claude Code の利用状況」を開きます。英語版の "Claude Code Usage" もあります。Grafana の言語設定ではダッシュボードの言語は切り替わらないので見たいほうを開いてください。
 
 | 区分                     | 見られるもの                                                                              |
 | ------------------------ | ----------------------------------------------------------------------------------------- |
@@ -97,7 +97,7 @@ Grafana の Dashboards から「Claude Code の利用状況」を開きます。
 | サブエージェントとフック | サブエージェント (種類とモデル別)、フックの実行 (イベントと対象別)                        |
 | MCP サーバー             | MCP サーバーの接続                                                                        |
 
-画面からは保存できません。変えるときは `dashboards/claude-code.json` を編集します。数秒で反映されます。反映されないときは `just restart` を実行してください。
+画面からは保存できません。変えるときは `dashboards/claude-code.json` (日本語) と `dashboards/claude-code.en.json` (英語) を一緒に編集します。数秒で反映されます。反映されないときは `just restart` を実行してください。
 
 ## ドキュメント
 
