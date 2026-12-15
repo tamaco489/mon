@@ -37,6 +37,8 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 
 コンポーネントを個別に立てる構成は `monitoring/` にある (`just mon-up`。[docs/self-hosted.ja.md](docs/self-hosted.ja.md))。
 
+個別構成を Ansible で配る playbook は `ansible/` にある (`just ansible-lgtm <環境>`。書き方は `.claude/rules/code/ansible.md`)。
+
 `dashboards/` はコンテナに読み取り専用でマウントする。`provider.yaml` の設定で Grafana が JSON を読み込む。
 
 ## 規約の場所
@@ -45,6 +47,7 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 
 | ファイル                                  | 内容                                        |
 | ----------------------------------------- | ------------------------------------------- |
+| `.claude/rules/code/ansible.md`           | Ansible の書き方 (非推奨の書き方を含む)     |
 | `.claude/rules/code/dashboard.md`         | ダッシュボードの編集、クエリの書き方、確認  |
 | `.claude/rules/code/comments.md`          | コードのコメントの書き方                    |
 | `.claude/rules/code/justfile.md`          | justfile とシェルの書き方                   |
