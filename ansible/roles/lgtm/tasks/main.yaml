@@ -1,0 +1,65 @@
+- name: Require the Grafana admin password
+  ansible.builtin.assert:
+    that: lgtm_grafana_admin_password is defined
+    fail_msg: lgtm_grafana_admin_password を git の対象外のファイルで渡す
+  no_log: true
+
+- name: Create directories
+  ansible.builtin.file:
+    path: "{{ lgtm_dest }}/{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - monitoring/otel-collector
+    - monitoring/prometheus
+    - monitoring/loki
+    - monitoring/tempo
+    - monitoring/grafana
+    - dashboards
+
+- name: Copy the configuration files
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../{{ item }}"
+    dest: "{{ lgtm_dest }}/{{ item }}"
+    mode: "0644"
+  loop:
+    - monitoring/compose.yaml
+    - monitoring/otel-collector/config.yaml
+    - monitoring/prometheus/prometheus.yaml
+    - monitoring/loki/config.yaml
+    - monitoring/tempo/config.yaml
+    - monitoring/grafana/datasources.yaml
+    - dashboards/provider.yaml
+    - dashboards/claude-code.json
+  register: lgtm_files
+
+- name: Write the environment file
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ lgtm_dest }}/monitoring/.env"
+    mode: "0600"
+  no_log: true
+
+# Compose は bind mount したファイルの中身の変化に気づかないため、設定ファイルが変わったときだけコンテナを作り直す
+- name: Start the containers
+  community.docker.docker_compose_v2:
+    project_src: "{{ lgtm_dest }}/monitoring"
+    project_name: "{{ lgtm_project_name }}"
+    state: present
+    recreate: "{{ 'always' if lgtm_files.results | selectattr('changed') | list | length > 0 else 'auto' }}"
+    wait: true
+
+- name: Wait for Grafana
+  ansible.builtin.uri:
+    url: "http://{{ lgtm_bind_address }}:{{ lgtm_grafana_port }}/api/health"
+  register: lgtm_grafana_health
+  until: lgtm_grafana_health.status == 200
+  retries: 30
+  delay: 2
+  changed_when: false
+
+- name: Wait for the OTLP port
+  ansible.builtin.wait_for:
+    host: "{{ lgtm_bind_address }}"
+    port: "{{ lgtm_otlp_grpc_port }}"
+    timeout: 30
