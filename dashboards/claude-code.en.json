@@ -1,0 +1,2644 @@
+{
+  "uid": "claude-code-usage-en",
+  "title": "Claude Code Usage",
+  "tags": [
+    "claude-code"
+  ],
+  "timezone": "Asia/Tokyo",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "1m",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "graphTooltip": 0,
+  "templating": {
+    "list": [
+      {
+        "name": "repo",
+        "label": "Repository",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(claude_code_session_count_total, vcs_repository_name)",
+          "refId": "repo"
+        },
+        "refresh": 2,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "sort": 1,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Overview",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Cost",
+      "description": "Spot overspending early.\n\nAmounts are estimates. For subscriptions, this is a guide to what the same usage would cost through the API.",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap cost_usd [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Tokens",
+      "description": "Tell whether a cost increase came from the amount used.\n\nTotal of input, output, cache reads and cache creation.",
+      "gridPos": {
+        "x": 4,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap input_tokens [$__range])) + sum(sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap output_tokens [$__range])) + sum(sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap cache_read_tokens [$__range])) + sum(sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap cache_creation_tokens [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Cache hit rate",
+      "description": "Check whether missing cache hits are making usage more expensive.\n\nShare of the input passed to the model that was read from the cache. Higher is cheaper.",
+      "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap cache_read_tokens [$__range])) / (sum(sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap input_tokens [$__range])) + sum(sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap cache_read_tokens [$__range])) + sum(sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap cache_creation_tokens [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Sessions",
+      "description": "See how often you use it.\n\nNumber of sessions that sent a prompt during the period.",
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "count(sum by (session_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"user_prompt\" | vcs_repository_name=~\"$repo\" [$__range]))) or vector(0)",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Tool failure rate",
+      "description": "Check whether retries caused by failures are increasing.\n\nShare of executed tools that failed.",
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "(sum(count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | success=\"false\" [$__range])) or vector(0)) / sum(count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.05
+              },
+              {
+                "color": "red",
+                "value": 0.15
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "API errors",
+      "description": "Tell whether the API is the cause when responses are slow or stop.\n\nNumber of failed API requests.",
+      "gridPos": {
+        "x": 20,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(count_over_time({service_name=\"claude-code\"} | event_name=\"api_error\" | vcs_repository_name=~\"$repo\" [$__range])) or vector(0)",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 8,
+      "type": "row",
+      "title": "Cost",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 9,
+      "type": "barchart",
+      "title": "Daily cost (by model)",
+      "description": "See which days the cost rose and which model caused it.\n\nAmounts are estimates. For subscriptions, this is a guide to what the same usage would cost through the API. Dates are in Japan time (JST). Days without use are not shown.",
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 14,
+        "h": 9
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (day, model) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` | unwrap cost_usd [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "day",
+        "stacking": "normal",
+        "orientation": "auto",
+        "showValue": "never",
+        "barWidth": 0.7,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "rowField": "day",
+            "columnField": "model",
+            "valueField": "Value #A",
+            "emptyValue": "zero"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^day\\\\model$",
+            "renamePattern": "day"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "day"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "bargauge",
+      "title": "Cost by repository",
+      "description": "See which project is costing the most.\n\nWork outside a repository is grouped together without a name.",
+      "gridPos": {
+        "x": 14,
+        "y": 6,
+        "w": 10,
+        "h": 9
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "topk(10, sum by (vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap cost_usd [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code",
+          "legendFormat": "{{vcs_repository_name}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0,
+          "displayName": "${__data.fields.vcs_repository_name}"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true,
+        "sizing": "manual",
+        "minVizHeight": 16,
+        "maxVizHeight": 32,
+        "namePlacement": "top",
+        "valueMode": "color",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 16
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "table",
+      "title": "Cost per request (top 10)",
+      "description": "Find expensive requests and rethink how you ask.\n\nThe date and time is the time of the first API request. The request text is not shown.",
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 14,
+        "h": 9
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "min by (prompt_id, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])) and on (prompt_id, vcs_repository_name) topk(10, sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cost_usd [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "topk(10, sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cost_usd [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (prompt_id, vcs_repository_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" [$__range])) and on (prompt_id, vcs_repository_name) topk(10, sum by (prompt_id, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" | unwrap cost_usd [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Date and time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cost"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Cost",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value #A": "Date and time",
+              "vcs_repository_name": "Repository",
+              "Value #B": "Cost",
+              "Value #C": "API calls",
+              "prompt_id": "Request ID"
+            },
+            "indexByName": {
+              "Value #A": 0,
+              "vcs_repository_name": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "prompt_id": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "bargauge",
+      "title": "Cost breakdown",
+      "description": "Check whether anything other than the conversation costs too much.\n\nMain conversation includes non-interactive runs (claude -p). Prompt suggestion, away summary, compaction and title generation are calls Claude Code makes automatically. Plugin calls include effort classification and similar work.",
+      "gridPos": {
+        "x": 14,
+        "y": 15,
+        "w": 10,
+        "h": 9
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sort_desc(sum by (kind) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | label_format kind=`{{ if hasPrefix \"agent:\" .query_source }}Subagent{{ else if or (hasPrefix \"repl_main_thread\" .query_source) (eq .query_source \"sdk\") }}Main conversation{{ else if eq .query_source \"prompt_suggestion\" }}Prompt suggestion{{ else if eq .query_source \"away_summary\" }}Away summary{{ else if eq .query_source \"compact\" }}Compaction{{ else if eq .query_source \"generate_session_title\" }}Title generation{{ else if eq .query_source \"plugin_model_complete\" }}Plugin call{{ else }}Other{{ end }}` | unwrap cost_usd [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code",
+          "legendFormat": "{{kind}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0,
+          "displayName": "${__data.fields.kind}"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true,
+        "sizing": "manual",
+        "minVizHeight": 16,
+        "maxVizHeight": 32,
+        "namePlacement": "top",
+        "valueMode": "color",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 16
+        }
+      }
+    },
+    {
+      "id": 29,
+      "type": "row",
+      "title": "effort",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 30,
+      "type": "barchart",
+      "title": "Daily effort (requests)",
+      "description": "Check whether effort settings are skewed toward one level.\n\nCounts main conversation requests by effort. Dates are in Japan time (JST). Days without use are not shown.",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "count by (day, effort) (sum by (day, effort, prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "low"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "medium"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "light-blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "high"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "xhigh"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "max"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "day",
+        "stacking": "normal",
+        "orientation": "auto",
+        "showValue": "never",
+        "barWidth": 0.7,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "rowField": "day",
+            "columnField": "effort",
+            "valueField": "Value #A",
+            "emptyValue": "zero"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^day\\\\effort$",
+            "renamePattern": "day"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "day": 0,
+              "low": 1,
+              "medium": 2,
+              "high": 3,
+              "xhigh": 4,
+              "max": 5
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "day"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "type": "table",
+      "title": "Summary by effort",
+      "description": "Check whether requests with lower effort finish cheaply.\n\nCounts only the main conversation. Subagents and automatic processing are not included. Averages are per request.",
+      "gridPos": {
+        "x": 12,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "count by (effort, order) (sum by (effort, order, prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (effort, order) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` | unwrap cost_usd [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (effort, order) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` | unwrap cost_usd [$__range])) / count by (effort, order) (sum by (effort, order, prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (effort, order) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` [$__range])) / count by (effort, order) (sum by (effort, order, prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format order=`{{ if eq .effort \"low\" }}1{{ else if eq .effort \"medium\" }}2{{ else if eq .effort \"high\" }}3{{ else if eq .effort \"xhigh\" }}4{{ else }}5{{ end }}` [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "effort"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "low": {
+                        "color": "green"
+                      },
+                      "medium": {
+                        "color": "light-blue"
+                      },
+                      "high": {
+                        "color": "yellow"
+                      },
+                      "xhigh": {
+                        "color": "purple"
+                      },
+                      "max": {
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cost"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Average cost"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Average API calls"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "order"
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "order": true
+            },
+            "renameByName": {
+              "effort": "effort",
+              "Value #A": "Requests",
+              "Value #B": "Cost",
+              "Value #C": "Average cost",
+              "Value #D": "Average API calls"
+            },
+            "indexByName": {
+              "effort": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "type": "table",
+      "title": "Effort per request (latest 50)",
+      "description": "Find requests whose effort does not match the amount of work. Check requests with many calls at low and few calls at xhigh.\n\nInput characters is the length of the first input. The text itself is not recorded. A request started by a notification also counts as one. The reason for switching is not shown here. API calls and cost cover only the main conversation. Tool calls include subagents.",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (prompt_id, effort, vcs_repository_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" [$__range])) and on (prompt_id) topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (prompt_id, effort, vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | unwrap cost_usd [$__range])) and on (prompt_id) topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by (prompt_id) (first_over_time({service_name=\"claude-code\"} | event_name=\"user_prompt\" | vcs_repository_name=~\"$repo\" | unwrap prompt_length [$__range]) by (prompt_id)) and on (prompt_id) topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "(sum by (prompt_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | prompt_id!=\"\" [$__range])) and on (prompt_id) topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))) or (sum by (prompt_id) (topk(50, min by (prompt_id, effort, vcs_repository_name) (min_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?|sdk\" | prompt_id!=\"\" | effort!=\"\" | label_format at=`{{ __timestamp__ | unixEpochMillis }}` | unwrap at [$__range])))) * 0)",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "effort"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "low": {
+                        "color": "green"
+                      },
+                      "medium": {
+                        "color": "light-blue"
+                      },
+                      "high": {
+                        "color": "yellow"
+                      },
+                      "xhigh": {
+                        "color": "purple"
+                      },
+                      "max": {
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Date and time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cost"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Date and time",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value #A": "Date and time",
+              "vcs_repository_name": "Repository",
+              "effort": "effort",
+              "Value #D": "Input characters",
+              "Value #B": "API calls",
+              "Value #E": "Tool calls",
+              "Value #C": "Cost",
+              "prompt_id": "Request ID"
+            },
+            "indexByName": {
+              "Value #A": 0,
+              "vcs_repository_name": 1,
+              "effort": 2,
+              "Value #D": 3,
+              "Value #B": 4,
+              "Value #E": 5,
+              "Value #C": 6,
+              "prompt_id": 7
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "row",
+      "title": "Tokens",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 43,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 12,
+      "type": "barchart",
+      "title": "Daily tokens (by type)",
+      "description": "See whether input, output or cache grew.\n\nDates are in Japan time (JST). Days without use are not shown.",
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 14,
+        "h": 9
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (day) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` | unwrap input_tokens [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (day) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` | unwrap output_tokens [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (day) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` | unwrap cache_read_tokens [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (day) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` | unwrap cache_creation_tokens [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "day",
+        "stacking": "normal",
+        "orientation": "auto",
+        "showValue": "never",
+        "barWidth": 0.7,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value #A": "Input",
+              "Value #B": "Output",
+              "Value #C": "Cache read",
+              "Value #D": "Cache creation"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "day"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "bargauge",
+      "title": "Tokens by model",
+      "description": "Check whether you are using models appropriately.\n\nTotal of input, output, cache reads and cache creation.",
+      "gridPos": {
+        "x": 14,
+        "y": 44,
+        "w": 10,
+        "h": 9
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (model) (label_replace(sum by (model) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap input_tokens [$__range])), \"kind\", \"input_tokens\", \"\", \"\") or label_replace(sum by (model) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap output_tokens [$__range])), \"kind\", \"output_tokens\", \"\", \"\") or label_replace(sum by (model) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap cache_read_tokens [$__range])), \"kind\", \"cache_read_tokens\", \"\", \"\") or label_replace(sum by (model) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap cache_creation_tokens [$__range])), \"kind\", \"cache_creation_tokens\", \"\", \"\"))",
+          "queryType": "instant",
+          "editorMode": "code",
+          "legendFormat": "{{model}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0,
+          "displayName": "${__data.fields.model}"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true,
+        "sizing": "manual",
+        "minVizHeight": 16,
+        "maxVizHeight": 32,
+        "namePlacement": "top",
+        "valueMode": "color",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 16
+        }
+      }
+    },
+    {
+      "id": 22,
+      "type": "row",
+      "title": "Context",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 53,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 23,
+      "type": "barchart",
+      "title": "Daily context size (max)",
+      "description": "Check whether conversations are getting too long. A guide for when to use `/clear` or `/compact`.\n\nThe largest number of tokens (including cache) the main conversation sent in one API request that day. Dates are in Japan time (JST).",
+      "gridPos": {
+        "x": 0,
+        "y": 54,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by (day) (max_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"repl_main_thread(:outputStyle:.*)?\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` | label_format context=`{{ add (int .input_tokens) (int .cache_read_tokens) (int .cache_creation_tokens) }}` | unwrap context [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "day",
+        "stacking": "normal",
+        "orientation": "auto",
+        "showValue": "never",
+        "barWidth": 0.7,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value #A": "Sessions"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "day"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "type": "barchart",
+      "title": "Daily compactions",
+      "description": "Frequent automatic compaction is a sign to split the conversation.\n\nNumber of times the conversation was summarized to shrink the context. manual is `/compact` and auto is automatic. Dates are in Japan time (JST). Days without compaction are not shown.",
+      "gridPos": {
+        "x": 12,
+        "y": 54,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (day, trigger) (count_over_time({service_name=\"claude-code\"} | event_name=\"compaction\" | vcs_repository_name=~\"$repo\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "day",
+        "stacking": "normal",
+        "orientation": "auto",
+        "showValue": "never",
+        "barWidth": 0.7,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "rowField": "day",
+            "columnField": "trigger",
+            "valueField": "Value #A",
+            "emptyValue": "zero"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^day\\\\trigger$",
+            "renamePattern": "day"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "day"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "row",
+      "title": "Sessions and active time",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 62,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 15,
+      "type": "barchart",
+      "title": "Daily sessions",
+      "description": "See how usage rises and falls.\n\nNumber of sessions that sent a prompt that day. Dates are in Japan time (JST). Days without use are not shown.",
+      "gridPos": {
+        "x": 0,
+        "y": 63,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "count by (day) (sum by (day, session_id) (count_over_time({service_name=\"claude-code\"} | event_name=\"user_prompt\" | vcs_repository_name=~\"$repo\" | label_format day=`{{ (__timestamp__).Add 32400000000000 | date \"2006-01-02\" }}` [$__range])))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "day",
+        "stacking": "normal",
+        "orientation": "auto",
+        "showValue": "never",
+        "barWidth": 0.7,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value #A": "Sessions"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "day"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "bargauge",
+      "title": "Active time",
+      "description": "See how much work you hand off with how little input.\n\nuser is the time spent at the keyboard (typing text and so on). cli is the time Claude spent generating responses and running tools. Idle time is not included. Sessions that started before the displayed period are estimated and may be slightly off.",
+      "gridPos": {
+        "x": 12,
+        "y": 63,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (type) ((increase(claude_code_active_time_seconds_total{vcs_repository_name=~\"$repo\"}[$__range]) or max_over_time(claude_code_active_time_seconds_total{vcs_repository_name=~\"$repo\"}[$__range]) * 0) + (min_over_time(claude_code_active_time_seconds_total{vcs_repository_name=~\"$repo\"}[$__range]) unless claude_code_active_time_seconds_total{vcs_repository_name=~\"$repo\"} offset $__range or max_over_time(claude_code_active_time_seconds_total{vcs_repository_name=~\"$repo\"}[$__range]) * 0))",
+          "instant": true,
+          "range": false,
+          "editorMode": "code",
+          "legendFormat": "{{type}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "manual",
+        "minVizHeight": 16,
+        "maxVizHeight": 32,
+        "namePlacement": "top",
+        "valueMode": "color",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 16
+        }
+      }
+    },
+    {
+      "id": 17,
+      "type": "row",
+      "title": "Tools and API errors",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 71,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 18,
+      "type": "table",
+      "title": "Failure rate and duration by tool",
+      "description": "Find tools that fail often and tools that are slow.\n\nMCP tools are shown as \"server name / tool name\". Runs stopped by the auto mode classifier or hooks are not counted (they appear in \"Blocked tools\").",
+      "gridPos": {
+        "x": 0,
+        "y": 72,
+        "w": 14,
+        "h": 10
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | label_format tool_name=`{{ if and (eq .tool_name \"mcp_tool\") (contains \"mcp_tool_name\" .tool_parameters) }}{{ $p := fromJson .tool_parameters }}{{ $p.mcp_server_name }} / {{ $p.mcp_tool_name }}{{ else }}{{ .tool_name }}{{ end }}` [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | label_format tool_name=`{{ if and (eq .tool_name \"mcp_tool\") (contains \"mcp_tool_name\" .tool_parameters) }}{{ $p := fromJson .tool_parameters }}{{ $p.mcp_server_name }} / {{ $p.mcp_tool_name }}{{ else }}{{ .tool_name }}{{ end }}` | success=\"false\" [$__range])) or sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | label_format tool_name=`{{ if and (eq .tool_name \"mcp_tool\") (contains \"mcp_tool_name\" .tool_parameters) }}{{ $p := fromJson .tool_parameters }}{{ $p.mcp_server_name }} / {{ $p.mcp_tool_name }}{{ else }}{{ .tool_name }}{{ end }}` [$__range])) * 0",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "(sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | label_format tool_name=`{{ if and (eq .tool_name \"mcp_tool\") (contains \"mcp_tool_name\" .tool_parameters) }}{{ $p := fromJson .tool_parameters }}{{ $p.mcp_server_name }} / {{ $p.mcp_tool_name }}{{ else }}{{ .tool_name }}{{ end }}` | success=\"false\" [$__range])) or sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | label_format tool_name=`{{ if and (eq .tool_name \"mcp_tool\") (contains \"mcp_tool_name\" .tool_parameters) }}{{ $p := fromJson .tool_parameters }}{{ $p.mcp_server_name }} / {{ $p.mcp_tool_name }}{{ else }}{{ .tool_name }}{{ end }}` [$__range])) * 0) / sum by (tool_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | label_format tool_name=`{{ if and (eq .tool_name \"mcp_tool\") (contains \"mcp_tool_name\" .tool_parameters) }}{{ $p := fromJson .tool_parameters }}{{ $p.mcp_server_name }} / {{ $p.mcp_tool_name }}{{ else }}{{ .tool_name }}{{ end }}` [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "avg by (tool_name) (avg_over_time({service_name=\"claude-code\"} | event_name=\"tool_result\" | vcs_repository_name=~\"$repo\" | label_format tool_name=`{{ if and (eq .tool_name \"mcp_tool\") (contains \"mcp_tool_name\" .tool_parameters) }}{{ $p := fromJson .tool_parameters }}{{ $p.mcp_server_name }} / {{ $p.mcp_tool_name }}{{ else }}{{ .tool_name }}{{ end }}` | unwrap duration_ms [$__range]) by (tool_name))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failure rate"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Average duration"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Count"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failures"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Failures",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "tool_name": "Tool",
+              "Value #A": "Count",
+              "Value #B": "Failures",
+              "Value #C": "Failure rate",
+              "Value #D": "Average duration"
+            },
+            "indexByName": {
+              "tool_name": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "bargauge",
+      "title": "API errors (by status)",
+      "description": "Tell whether errors come from a usage limit (429) or an API outage (5xx).\n\nCounts failed API requests by status code.",
+      "gridPos": {
+        "x": 14,
+        "y": 72,
+        "w": 10,
+        "h": 10
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (status_code) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_error\" | vcs_repository_name=~\"$repo\" [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code",
+          "legendFormat": "{{status_code}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "min": 0,
+          "noValue": "No errors",
+          "displayName": "${__data.fields.status_code}"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true,
+        "sizing": "manual",
+        "minVizHeight": 16,
+        "maxVizHeight": 32,
+        "namePlacement": "top",
+        "valueMode": "color",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 16
+        }
+      }
+    },
+    {
+      "id": 25,
+      "type": "table",
+      "title": "Blocked tools",
+      "description": "See which operations are blocked often. Useful for reviewing permission rules and how you ask.\n\nNumber of times a run was rejected before execution. The reason is one of the auto mode classifier, a hook, the user or permission rules.",
+      "gridPos": {
+        "x": 0,
+        "y": 82,
+        "w": 14,
+        "h": 9
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (tool_name, reason) (count_over_time({service_name=\"claude-code\"} | event_name=\"tool_decision\" | vcs_repository_name=~\"$repo\" | decision=\"reject\" | label_format tool_name=`{{ if and (eq .tool_name \"mcp_tool\") (contains \"mcp_tool_name\" .tool_parameters) }}{{ $p := fromJson .tool_parameters }}{{ $p.mcp_server_name }} / {{ $p.mcp_tool_name }}{{ else }}{{ .tool_name }}{{ end }}`, reason=`{{ if eq .classifier_verdict \"block\" }}Auto mode classifier{{ else if eq .source \"hook\" }}Hook{{ else if hasPrefix \"user\" .source }}User{{ else }}Permission rules{{ end }}` [$__range]))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Count",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "tool_name": "Tool",
+              "reason": "Reason",
+              "Value #A": "Count"
+            },
+            "indexByName": {
+              "tool_name": 0,
+              "reason": 1,
+              "Value #A": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "type": "bargauge",
+      "title": "Approval wait time (last 24 hours)",
+      "description": "Find tools that wait a long time for permission. Useful for reviewing permission rules.\n\nTotal time until permission to run was decided. Includes the time the auto mode classifier takes. MCP tools are shown as \"tool name (server name)\". The period is fixed because trace aggregation covers only 24 hours. Work outside a repository is not included.",
+      "gridPos": {
+        "x": 14,
+        "y": 82,
+        "w": 10,
+        "h": 9
+      },
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "queryType": "traceql",
+          "metricsQueryType": "instant",
+          "query": "{name=\"claude_code.tool.blocked_on_user\" && span.vcs.repository.name=~\"$repo\"} | sum_over_time(duration) by (span.tool_name) | topk(10)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "manual",
+        "minVizHeight": 16,
+        "maxVizHeight": 32,
+        "namePlacement": "left",
+        "valueMode": "color",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 16
+        }
+      },
+      "timeFrom": "24h",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^mcp__(.+?)__(.+)$",
+            "renamePattern": "$2 ($1)"
+          }
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "type": "row",
+      "title": "Subagents and hooks",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 91,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 34,
+      "type": "table",
+      "title": "Subagents (by type and model)",
+      "description": "See how long delegated work takes and how the model choice affects it.\n\nCount, time and tool calls cover only finished runs. Tokens and cost include runs still in progress and exclude helper calls such as summaries. Custom agents may not show a name.",
+      "gridPos": {
+        "x": 0,
+        "y": 92,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(sum by (agent_type, final_model) (count_over_time({service_name=\"claude-code\"} | event_name=\"subagent_completed\" | vcs_repository_name=~\"$repo\" [$__range])), \"model\", \"$1\", \"final_model\", \"(.*)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(avg_over_time({service_name=\"claude-code\"} | event_name=\"subagent_completed\" | vcs_repository_name=~\"$repo\" | unwrap duration_ms [$__range]) by (agent_type, final_model), \"model\", \"$1\", \"final_model\", \"(.*)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(sum by (agent_type, final_model) (sum_over_time({service_name=\"claude-code\"} | event_name=\"subagent_completed\" | vcs_repository_name=~\"$repo\" | unwrap total_tool_uses [$__range])), \"model\", \"$1\", \"final_model\", \"(.*)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(sum by (agent_name, model) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"agent:.*\" | agent_name!=\"\" | label_format tokens=`{{add .input_tokens .output_tokens .cache_read_tokens .cache_creation_tokens}}` | unwrap tokens [$__range])), \"agent_type\", \"$1\", \"agent_name\", \"(.*)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(sum by (agent_name, model) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | query_source=~\"agent:.*\" | agent_name!=\"\" | unwrap cost_usd [$__range])), \"agent_type\", \"$1\", \"agent_name\", \"(.*)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Average time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cost"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Cost",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "final_model": true,
+              "agent_name": true
+            },
+            "renameByName": {
+              "agent_type": "Type",
+              "model": "Model",
+              "Value #A": "Count",
+              "Value #B": "Average time",
+              "Value #C": "Tool calls",
+              "Value #D": "Tokens",
+              "Value #E": "Cost"
+            },
+            "indexByName": {
+              "agent_type": 0,
+              "model": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "Value #D": 5,
+              "Value #E": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "type": "table",
+      "title": "Hook runs (by event and target)",
+      "description": "See the time spent waiting on hooks and how often guards worked.\n\nMultiple hooks registered for the same event and target are counted together as one run. They cannot be split by script. Failures are runs that ended in an error without blocking.",
+      "gridPos": {
+        "x": 0,
+        "y": 100,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(sum by (hook_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"hook_execution_complete\" | vcs_repository_name=~\"$repo\" [$__range])), \"hook_name\", \"$1:$3 ($2)\", \"hook_name\", \"(.*):mcp__(.+?)__(.+)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(sum by (hook_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"hook_execution_complete\" | vcs_repository_name=~\"$repo\" | unwrap num_blocking [$__range])), \"hook_name\", \"$1:$3 ($2)\", \"hook_name\", \"(.*):mcp__(.+?)__(.+)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(sum by (hook_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"hook_execution_complete\" | vcs_repository_name=~\"$repo\" | unwrap num_non_blocking_error [$__range])), \"hook_name\", \"$1:$3 ($2)\", \"hook_name\", \"(.*):mcp__(.+?)__(.+)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(avg_over_time({service_name=\"claude-code\"} | event_name=\"hook_execution_complete\" | vcs_repository_name=~\"$repo\" | unwrap total_duration_ms [$__range]) by (hook_name), \"hook_name\", \"$1:$3 ($2)\", \"hook_name\", \"(.*):mcp__(.+?)__(.+)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "label_replace(sum by (hook_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"hook_execution_complete\" | vcs_repository_name=~\"$repo\" | unwrap total_duration_ms [$__range])), \"hook_name\", \"$1:$3 ($2)\", \"hook_name\", \"(.*):mcp__(.+?)__(.+)\")",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Average time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Total time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Event and target"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 560
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Total time",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "hook_name": "Event and target",
+              "Value #A": "Count",
+              "Value #B": "Blocked",
+              "Value #C": "Failures",
+              "Value #D": "Average time",
+              "Value #E": "Total time"
+            },
+            "indexByName": {
+              "hook_name": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4,
+              "Value #E": 5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "type": "row",
+      "title": "MCP servers",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 110,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 28,
+      "type": "table",
+      "title": "MCP server connections",
+      "description": "Find servers that fail to connect and servers that connect slowly.\n\nConnection time is the average of successful connections. Disconnections include those caused by a session ending.",
+      "gridPos": {
+        "x": 0,
+        "y": 111,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (server_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"mcp_server_connection\" | vcs_repository_name=~\"$repo\" | status=\"connected\" [$__range])) or sum by (server_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"mcp_server_connection\" | vcs_repository_name=~\"$repo\" [$__range])) * 0",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (server_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"mcp_server_connection\" | vcs_repository_name=~\"$repo\" | status=\"failed\" [$__range])) or sum by (server_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"mcp_server_connection\" | vcs_repository_name=~\"$repo\" [$__range])) * 0",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (server_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"mcp_server_connection\" | vcs_repository_name=~\"$repo\" | status=\"disconnected\" [$__range])) or sum by (server_name) (count_over_time({service_name=\"claude-code\"} | event_name=\"mcp_server_connection\" | vcs_repository_name=~\"$repo\" [$__range])) * 0",
+          "queryType": "instant",
+          "editorMode": "code"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "avg by (server_name) (avg_over_time({service_name=\"claude-code\"} | event_name=\"mcp_server_connection\" | vcs_repository_name=~\"$repo\" | status=\"connected\" | unwrap duration_ms [$__range]) by (server_name))",
+          "queryType": "instant",
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Connection time"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Failures",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "server_name": "Server",
+              "Value #A": "Connected",
+              "Value #B": "Failures",
+              "Value #C": "Disconnected",
+              "Value #D": "Connection time"
+            },
+            "indexByName": {
+              "server_name": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
