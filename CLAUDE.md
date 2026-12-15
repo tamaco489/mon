@@ -39,6 +39,8 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 
 個別構成を Ansible で配る playbook は `ansible/` にある (`just ansible-lgtm <環境>`。書き方は `.claude/rules/code/ansible.md`)。
 
+`ansible/` を変えた PR は GitHub Actions (`ci-ansible`) が `ansible-lint` で検査する (ローカルは `just ansible-lint`)。
+
 `dashboards/` はコンテナに読み取り専用でマウントする。`provider.yaml` の設定で Grafana が JSON を読み込む。
 
 ## 規約の場所
@@ -49,6 +51,7 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 | ----------------------------------------- | ------------------------------------------- |
 | `.claude/rules/code/ansible.md`           | Ansible の書き方 (非推奨の書き方を含む)     |
 | `.claude/rules/code/dashboard.md`         | ダッシュボードの編集、クエリの書き方、確認  |
+| `.claude/rules/code/github-actions.md`    | GitHub Actions のワークフローの書き方       |
 | `.claude/rules/code/comments.md`          | コードのコメントの書き方                    |
 | `.claude/rules/code/justfile.md`          | justfile とシェルの書き方                   |
 | `.claude/rules/docs/documents.md`         | `docs/` の文書の書き方 (日英の両方を揃える) |
