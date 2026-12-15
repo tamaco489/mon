@@ -129,7 +129,7 @@
 - 実行は `just ansible-setup` と `just ansible-lgtm <環境>` と `just ansible-check <環境>` と `just ansible-client <環境>` と `just ansible-client-check <環境>` から行う。静的検査は `just ansible-lint`。
 - プレイとタスクの `name` は英語の命令形にする。コメントと `fail_msg` は日本語で書く。
 - `ansible.cfg` には既定値と違う設定だけを書く。
-- Mac で試すときは `inventories/local/` (git の対象外) で配置先とポートと Compose のプロジェクト名を使い捨てにする。動いている `telemetry-lab-monitoring` に触れないため。
+- Mac で試すときは `inventories/local/` (git の対象外) で配置先とポートと Compose のプロジェクト名を使い捨てにする。動いている `mon` に触れないため。
 
 ## 変えたあとの確認
 

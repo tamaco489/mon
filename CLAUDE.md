@@ -22,7 +22,7 @@ just down     # 停止 (データは残る)
 
 ## 構成
 
-Collector、Prometheus (メトリクス)、Loki (ログ)、Tempo (トレース)、Grafana の 5 コンテナを `monitoring/compose.yaml` (Compose のプロジェクト名 `telemetry-lab-monitoring`) で動かす。イメージの版は `grafana/otel-lgtm` の中身にそろえている。
+Collector、Prometheus (メトリクス)、Loki (ログ)、Tempo (トレース)、Grafana の 5 コンテナを `monitoring/compose.yaml` (Compose のプロジェクト名 `mon`) で動かす。イメージの版は `grafana/otel-lgtm` の中身にそろえている。
 
 ```text
 Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
@@ -66,7 +66,7 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 
 - イメージに `latest` は使わず版を固定する。
 - ポートは `127.0.0.1` にだけ開ける (同じネットワークのほかの端末から見えないようにするため)。
-- 永続データは名前付きボリュームに置く (`prometheus-data` `loki-data` `tempo-data` `grafana-data`)。
+- 永続データは名前付きボリュームに置く (`mon-prometheus-data` `mon-loki-data` `mon-tempo-data` `mon-grafana-data`)。
 - テレメトリーには `user_email` やアカウント ID が付く。リポジトリは公開なので JSON やスクリーンショットに含めない。
 - 作業用の一時ファイルは `tmp/` に置く (git の対象外)。
 - `main` へ直接コミット・push しない。

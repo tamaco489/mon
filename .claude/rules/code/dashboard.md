@@ -27,7 +27,7 @@
 - 新しいパネルの書き方が分からないときは、使い捨ての Grafana で画面から作って API で取り出す。
   - `GET /apis/dashboard.grafana.app/v2/namespaces/default/dashboards/<uid>` で v2 の JSON が返る。v1 のファイルを読み込ませて取り出すと v2 に変換される。
   - 取り出した JSON から `metadata` を `name` だけにして `apiVersion` と `kind` と `spec` を残す。
-- 使い捨ての Grafana は `tmp/` に置いた JSON をマウントして別のポートで動かす。`telemetry-lab-monitoring` と同じ Docker のネットワークにつなげば実データで確かめられる。
+- 使い捨ての Grafana は `tmp/` に置いた JSON をマウントして別のポートで動かす。Docker のネットワーク `mon-default` につなげば実データで確かめられる。
   - 動かしたコンテナは確認が終わったら止める。
 
 ## クエリの書き方
