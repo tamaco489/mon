@@ -55,13 +55,15 @@ just ansible-setup
 just ansible-lgtm local
 ```
 
-Before using it, write the actual values in git-ignored files (see `ansible/inventories/example.yaml` for an example).
+Before using it, write the actual values in git-ignored files (see `ansible/inventories/example/` for an example).
 
-| File                             | Contents                                                   |
-| -------------------------------- | ---------------------------------------------------------- |
-| `ansible/inventories/<env>.yaml` | Target host, address, ports and destination directory      |
-| `ansible/secrets/<env>.yaml`     | `lgtm_grafana_admin_password` (the Grafana admin password) |
+| File                                             | Contents                                                   |
+| ------------------------------------------------ | ---------------------------------------------------------- |
+| `ansible/inventories/<env>/hosts.yaml`           | Target host                                                |
+| `ansible/inventories/<env>/group_vars/lgtm.yaml` | Address, ports and destination directory                   |
+| `ansible/secrets/<env>.yaml`                     | `lgtm_grafana_admin_password` (the Grafana admin password) |
 
+- To see the differences without changing the host, run `just ansible-check <env>`. Configuration files and the environment file are compared. Starting the containers is skipped.
 - Containers are recreated only when a configuration file changes. If nothing changed, a second run reports no changes.
 - The versions of `ansible-core` and `community.docker` are pinned in `ansible/requirements.txt` and `ansible/requirements.yaml`.
 - Installing Docker and name resolution (`avahi-daemon`) will be added once the dedicated machine is ready.

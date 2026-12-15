@@ -1,7 +1,7 @@
 # 環境ごとの実際の値と秘密
 .env
 /ansible/inventories/*
-!/ansible/inventories/example.yaml
+!/ansible/inventories/example/
 /ansible/secrets/
 
 # 作業用の一時ファイル

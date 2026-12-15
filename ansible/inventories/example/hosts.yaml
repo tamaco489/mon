@@ -1,4 +1,5 @@
-# インベントリの見本。環境ごとに local.yaml、stg.yaml、prd.yaml を作って使う。
+# インベントリの見本。環境ごとにディレクトリを作る (local、stg、prd)。
+# ホストはこのファイルに書き変数は group_vars/ のファイルに書く。
 # 秘密は ansible/secrets/<環境>.yaml に書く (lgtm_grafana_admin_password: ...)
 all:
   children:
@@ -7,9 +8,3 @@ all:
       hosts:
         # Mac を相手にする場合は localhost にして接続を local にする
         monitor-stg.local:
-      vars:
-        # 専用 PC では LAN 側のアドレスを書く
-        lgtm_bind_address: 192.0.2.10
-        lgtm_otlp_grpc_port: 4317
-        lgtm_otlp_http_port: 4318
-        lgtm_grafana_port: 3000

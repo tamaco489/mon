@@ -16,9 +16,11 @@
 
 ## インベントリ
 
-- 環境 (local、stg、prd) ごとにファイルを分ける (`inventories/<環境>.yaml`)。1 つのファイルに全環境を入れない。
+- 環境 (local、stg、prd) ごとにディレクトリを分ける (`inventories/<環境>/`)。1 つのファイルに全環境を入れない。
   - 本番の値や秘密がほかの環境の実行に混ざるため。
-- 実際の値を書くファイルは git の対象外にする。リポジトリに置くのは見本の `example.yaml` だけにする。
+- ホストは `hosts.yaml` に書き変数は `group_vars/<グループ>.yaml` に書く。インベントリ本体に変数を書かない。
+  - 公式が `group_vars/` と `host_vars/` のファイルに分けるほうが堅牢と書くため。
+- 実際の値を書くファイルは git の対象外にする。リポジトリに置くのは見本の `inventories/example/` だけにする。
 - グループは役割 (`lgtm` など) で分ける。
 - 形式は YAML にする。変数の値が一貫して扱われて型の取り違えが起きにくいため。
 
@@ -41,12 +43,16 @@
 - 変数は 1 か所で定義する。
 - ロールの既定値は `defaults/main.yaml` に置く。環境ごとの値はインベントリで上書きする。
 - `vars/` は上書きさせたくない値だけに使う。優先順位が高くて上書きしにくいため。
-- 秘密には既定値を置かず `assert` で渡されたかを確かめる (`lgtm_grafana_admin_password`)。
+- ロールの引数は `meta/argument_specs.yaml` で検証する。型と必須を書き `default` は `defaults/main.yaml` と同じ値にする。
+  - 検証のタスクがロールの先頭に自動で入るため `assert` で確かめない。
+- 秘密には既定値を置かず `required: true` と `no_log: true` で書く (`lgtm_grafana_admin_password`)。
 
 ## タスクの書き方
 
 - モジュールは FQCN で書く (`ansible.builtin.copy`)。`collections:` で短縮しない。
   - ロールはプレイブックの `collections:` を引き継がないため。
+- ファクトを使わないプレイは `gather_facts: false` にする。
+  - 既定ではプレイの先頭で毎回ファクトを集めるため。ファクトを使うようになったら外す。
 - `state` を省略できるモジュールでも `state` を書く。モジュールごとに既定値が違うため。
 - ファイルを作るモジュール (`copy` `file` `template`) には `mode` を書く。
   - 値は `"0644"` のように引用符で囲んだ 0 始まりの文字列にする。
@@ -71,13 +77,17 @@
 - ファクトは `ansible_facts['system']` の形で読む。`ansible_system` のように注入された変数は使わない。
 - ほかのタスクファイルは `include_tasks` (実行時) か `import_tasks` (読み込み時) で読み込む。
   - `import_*` に `when` を付けない。条件が取り込んだ全タスクに付いて前のタスクの結果で後ろが飛ばされることがあるため。結果で分けたいときは `include_tasks` にする。
+- check mode (`--check`) で動かせないタスクには `when: not ansible_check_mode` を付ける。
+  - 対応していないモジュールや外部の状態に依存するタスクは模擬が失敗することがあるため。
+- `docker_compose_v2` で `wait: true` にするときは `wait_timeout` で最大秒数も書く。
 - キーは `name` を先頭にして `block` `rescue` `always` を最後に置く (`key-order`)。
 - Jinja は `{{ var | filter }}` のように括弧の内側と演算子の前後にスペースを入れる (`jinja[spacing]`)。
 
 ## 秘密
 
 - 秘密は git の対象外のファイル (`ansible/secrets/<環境>.yaml`) に書いて `-e @ファイル` で渡す。
-- 秘密を扱うタスクには `no_log: true` を付ける。
+- 秘密を扱うタスクには `no_log: true` を付ける。秘密を含むファイルを作るタスクには `diff: false` も付ける。
+  - `--diff` が秘密を表示しうるため。
 - 秘密を環境変数でモジュールに渡さない。環境変数は平文で渡るため。
 
 ## 書かない (削除済みか非推奨)
@@ -107,16 +117,17 @@
 ## このプロジェクトで決めていること
 
 - ansible-core は `ansible/requirements.txt` で版を固定して `uvx --from ansible-core==<版>` で実行する。コレクションは `ansible/requirements.yaml` で版を固定して `ansible/collections/` に入れる (git の対象外)。
-- 実行は `just ansible-setup` と `just ansible-lgtm <環境>` から行う。
+- 実行は `just ansible-setup` と `just ansible-lgtm <環境>` と `just ansible-check <環境>` から行う。
 - プレイとタスクの `name` は英語の命令形にする。コメントと `fail_msg` は日本語で書く。
 - `ansible.cfg` には既定値と違う設定だけを書く。
-- Mac で試すときは `local.yaml` (git の対象外) で配置先とポートと Compose のプロジェクト名を使い捨てにする。動いている `telemetry-lab-monitoring` と `telemetry-lab-lgtm` に触れないため。
+- Mac で試すときは `inventories/local/` (git の対象外) で配置先とポートと Compose のプロジェクト名を使い捨てにする。動いている `telemetry-lab-monitoring` と `telemetry-lab-lgtm` に触れないため。
 
 ## 変えたあとの確認
 
 - `just ansible-lint` が通ること。CI (`.github/workflows/ci-ansible.yaml`) も同じ設定で検査する。
   - 検査の対象は `ansible/playbooks` と `ansible/roles` だけにする。`ansible/` 全体を渡すと git の対象外の `collections/` まで検査するため。
-- `local.yaml` で 2 回実行して 2 回目が `changed=0` になること。設定ファイルを変えたときは 1 回目にコンテナが作り直されること。
+- `just ansible-check <環境>` が通ること。コンテナの無いホストでも通るよう check mode ではコンテナの起動と待機を `when: not ansible_check_mode` で飛ばす。
+- `local` の環境で 2 回実行して 2 回目が `changed=0` になること。設定ファイルを変えたときは 1 回目にコンテナが作り直されること。
 - 実行の出力に `DEPRECATION WARNING` が出ないこと。
 
 ## 出典
