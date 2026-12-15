@@ -3691,7 +3691,7 @@
           {
             "kind": "TabsLayoutTab",
             "spec": {
-              "title": "概要",
+              "title": "Overview",
               "layout": {
                 "kind": "GridLayout",
                 "spec": {
@@ -3701,8 +3701,8 @@
                       "spec": {
                         "x": 0,
                         "y": 0,
-                        "width": 4,
-                        "height": 4,
+                        "width": 8,
+                        "height": 6,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-2"
@@ -3712,10 +3712,10 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 4,
+                        "x": 8,
                         "y": 0,
-                        "width": 4,
-                        "height": 4,
+                        "width": 8,
+                        "height": 6,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-3"
@@ -3725,10 +3725,10 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 8,
+                        "x": 16,
                         "y": 0,
-                        "width": 4,
-                        "height": 4,
+                        "width": 8,
+                        "height": 6,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-4"
@@ -3738,10 +3738,10 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 12,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4,
+                        "x": 0,
+                        "y": 6,
+                        "width": 8,
+                        "height": 6,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-5"
@@ -3751,10 +3751,10 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 16,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4,
+                        "x": 8,
+                        "y": 6,
+                        "width": 8,
+                        "height": 6,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-6"
@@ -3764,10 +3764,10 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 20,
-                        "y": 0,
-                        "width": 4,
-                        "height": 4,
+                        "x": 16,
+                        "y": 6,
+                        "width": 8,
+                        "height": 6,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-7"
@@ -3782,7 +3782,7 @@
           {
             "kind": "TabsLayoutTab",
             "spec": {
-              "title": "コストとトークン",
+              "title": "Cost and tokens",
               "layout": {
                 "kind": "GridLayout",
                 "spec": {
@@ -3873,7 +3873,7 @@
           {
             "kind": "TabsLayoutTab",
             "spec": {
-              "title": "キャッシュ",
+              "title": "Cache",
               "layout": {
                 "kind": "GridLayout",
                 "spec": {
@@ -3938,7 +3938,7 @@
           {
             "kind": "TabsLayoutTab",
             "spec": {
-              "title": "使い方",
+              "title": "Usage",
               "layout": {
                 "kind": "GridLayout",
                 "spec": {
@@ -4042,7 +4042,7 @@
           {
             "kind": "TabsLayoutTab",
             "spec": {
-              "title": "ツールとエラー",
+              "title": "Tools and errors",
               "layout": {
                 "kind": "GridLayout",
                 "spec": {
@@ -4094,7 +4094,7 @@
           {
             "kind": "TabsLayoutTab",
             "spec": {
-              "title": "拡張機能",
+              "title": "Extensions",
               "layout": {
                 "kind": "GridLayout",
                 "spec": {
