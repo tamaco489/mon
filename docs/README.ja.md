@@ -33,14 +33,14 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 
 ## 利用ツール
 
-コンテナのイメージは `compose.yaml` で固定しています。Ansible 関連は `ansible/` と `justfile` で固定しています。それ以外は固定していないため動作を確かめたバージョンを書いています。
+コンテナのイメージは `monitoring/compose.yaml` で固定しています。Ansible 関連は `ansible/` と `justfile` で固定しています。それ以外は固定していないため動作を確かめたバージョンを書いています。
 
 | ツール            | バージョン | 用途                                                                                   |
 | ----------------- | ---------- | -------------------------------------------------------------------------------------- |
 | Claude Code       | 2.1.347    | テレメトリーの送信元                                                                   |
 | Docker            | 29.8.2     | コンテナの実行                                                                         |
-| Docker Compose    | 5.5.0      | コンテナの定義 (`compose.yaml`)                                                        |
-| grafana/otel-lgtm | 0.43.0     | Collector、Prometheus、Loki、Tempo、Grafana が入ったイメージ (固定)                    |
+| Docker Compose    | 5.5.0      | コンテナの定義 (`monitoring/compose.yaml`)                                             |
+| grafana/otel-lgtm | 0.43.0     | 各コンポーネントの版をそろえる基準 (このイメージ自体は動かさない)                      |
 | just              | 1.46.0     | 作業のレシピ (`just up`、`just down` など。`just` だけで一覧を表示する)                |
 | uv                | 0.9.26     | Ansible 関連のツールを版を指定して実行する (`uvx`)                                     |
 | ansible-core      | 2.19.15    | 監視の構成を配る Ansible (固定。`ansible/requirements.txt`)                            |
