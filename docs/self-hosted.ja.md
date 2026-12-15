@@ -46,10 +46,30 @@ Claude Code から送るには `OTEL_EXPORTER_OTLP_ENDPOINT` を `http://localho
 
 アドレス、ポート、Grafana のパスワードは `monitoring/.env` で変えます (見本は `monitoring/.env.example`)。初期のユーザー名とパスワードはどちらも `admin` です。
 
+## Ansible で配る
+
+`ansible/` の `lgtm` ロールが `monitoring/` と `dashboards/` を対象のホストに配って起動します。
+
+```sh
+just ansible-setup
+just ansible-lgtm local
+```
+
+使う前に実際の値を git の対象外のファイルに書きます (見本は `ansible/inventories/example.yaml`)。
+
+| ファイル                          | 内容                                                         |
+| --------------------------------- | ------------------------------------------------------------ |
+| `ansible/inventories/<環境>.yaml` | 対象のホストとアドレス、ポート、配置先                       |
+| `ansible/secrets/<環境>.yaml`     | `lgtm_grafana_admin_password` (Grafana の管理者のパスワード) |
+
+- 設定ファイルが変わったときだけコンテナを作り直します。変わっていなければ 2 回目の実行で変更はありません。
+- `ansible-core` と `community.docker` の版は `ansible/requirements.txt` と `ansible/requirements.yaml` で固定しています。
+- Docker のインストールと名前解決 (`avahi-daemon`) は専用 PC を用意してから足します。
+
 ## 保持期間
 
-| データ     | 期間  | 指定する場所                      |
-| ---------- | ----- | --------------------------------- |
-| メトリクス | 1 年  | `prometheus/prometheus.yaml`      |
-| ログ       | 1 年  | `loki/config.yaml`                |
-| トレース   | 30 日 | `tempo/config.yaml`               |
+| データ     | 期間  | 指定する場所                 |
+| ---------- | ----- | ---------------------------- |
+| メトリクス | 1 年  | `prometheus/prometheus.yaml` |
+| ログ       | 1 年  | `loki/config.yaml`           |
+| トレース   | 30 日 | `tempo/config.yaml`          |

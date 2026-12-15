@@ -46,6 +46,26 @@ With `just mon-up-forward`, received data is also sent to the current container 
 
 Change the address, ports and Grafana password in `monitoring/.env` (see `monitoring/.env.example`). The initial username and password are both `admin`.
 
+## Deploying with Ansible
+
+The `lgtm` role in `ansible/` copies `monitoring/` and `dashboards/` to the target host and starts them.
+
+```sh
+just ansible-setup
+just ansible-lgtm local
+```
+
+Before using it, write the actual values in git-ignored files (see `ansible/inventories/example.yaml` for an example).
+
+| File                             | Contents                                                   |
+| -------------------------------- | ---------------------------------------------------------- |
+| `ansible/inventories/<env>.yaml` | Target host, address, ports and destination directory      |
+| `ansible/secrets/<env>.yaml`     | `lgtm_grafana_admin_password` (the Grafana admin password) |
+
+- Containers are recreated only when a configuration file changes. If nothing changed, a second run reports no changes.
+- The versions of `ansible-core` and `community.docker` are pinned in `ansible/requirements.txt` and `ansible/requirements.yaml`.
+- Installing Docker and name resolution (`avahi-daemon`) will be added once the dedicated machine is ready.
+
 ## Retention
 
 | Data    | Period  | Set in                       |
