@@ -5,11 +5,11 @@ argument_specs:
     options:
       lgtm_dest:
         type: path
-        default: /opt/telemetry-lab
+        default: /opt/mon
         description: 配置先 (この下に monitoring/ と dashboards/ を置く)
       lgtm_project_name:
         type: str
-        default: telemetry-lab-monitoring
+        default: mon
         description: Compose のプロジェクト名
       lgtm_bind_address:
         type: str

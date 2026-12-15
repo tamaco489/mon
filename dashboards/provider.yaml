@@ -2,9 +2,9 @@
 apiVersion: 1
 
 providers:
-  - name: telemetry-lab
+  - name: mon
     type: file
     # 画面で編集しても保存できないようにしてこのリポジトリの JSON を正とする
     allowUiUpdates: false
     options:
-      path: /etc/telemetry-lab/dashboards
+      path: /etc/mon/dashboards
