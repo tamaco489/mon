@@ -2070,7 +2070,7 @@
       "gridPos": {
         "x": 0,
         "y": 82,
-        "w": 14,
+        "w": 24,
         "h": 9
       },
       "datasource": {
@@ -2125,77 +2125,6 @@
               "reason": 1,
               "Value #A": 2
             }
-          }
-        }
-      ]
-    },
-    {
-      "id": 26,
-      "type": "bargauge",
-      "title": "承認待ちの時間 (直近 24 時間)",
-      "description": "許可待ちの長いツールが分かる。許可設定の見直しに使える。\n\n実行の許可が決まるまでの時間の合計。自動モードの判定にかかる時間も含む。MCP のツールは「ツール名 (サーバー名)」で表示する。トレースの集計が 24 時間までのため期間は固定。リポジトリの外での作業は含まない。",
-      "gridPos": {
-        "x": 14,
-        "y": 82,
-        "w": 10,
-        "h": 9
-      },
-      "datasource": {
-        "type": "tempo",
-        "uid": "tempo"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "tempo",
-            "uid": "tempo"
-          },
-          "queryType": "traceql",
-          "metricsQueryType": "instant",
-          "query": "{name=\"claude_code.tool.blocked_on_user\" && span.vcs.repository.name=~\"$repo\"} | sum_over_time(duration) by (span.tool_name) | topk(10)"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "decimals": 1,
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "blue"
-          },
-          "min": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "orientation": "horizontal",
-        "displayMode": "basic",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showUnfilled": true,
-        "sizing": "manual",
-        "minVizHeight": 16,
-        "maxVizHeight": 32,
-        "namePlacement": "left",
-        "valueMode": "color",
-        "text": {
-          "titleSize": 14,
-          "valueSize": 16
-        }
-      },
-      "timeFrom": "24h",
-      "transformations": [
-        {
-          "id": "renameByRegex",
-          "options": {
-            "regex": "^mcp__(.+?)__(.+)$",
-            "renamePattern": "$2 ($1)"
           }
         }
       ]
