@@ -18,7 +18,7 @@ just restart  # 再起動 (compose.yaml の変更は反映されない)
 just down     # 停止 (データは残る)
 ```
 
-`docker compose down -v` は名前付きボリューム (`prometheus-data` など) ごと蓄積データを消すので明示的に頼まれたときだけ使う。
+`docker compose down -v` は名前付きボリューム (`mon-prometheus-data` など) ごと蓄積データを消すので明示的に頼まれたときだけ使う。
 
 ## 構成
 
