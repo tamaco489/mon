@@ -1,7 +1,7 @@
 # ロールの引数の検証。default は defaults/main.yaml と同じ値にする
 argument_specs:
   main:
-    short_description: 個別構成の監視サーバーを配置して起動する
+    short_description: 監視の構成を配置して起動する
     options:
       lgtm_dest:
         type: path
