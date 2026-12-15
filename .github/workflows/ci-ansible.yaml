@@ -1,0 +1,37 @@
+# ansible/ の静的検査。規約は .claude/rules/code/ansible.md にある
+name: ci-ansible
+
+on:
+  pull_request:
+    paths:
+      - ansible/**
+      - .ansible-lint
+      - .github/workflows/ci-ansible.yaml
+
+permissions:
+  contents: read
+
+# 同じ PR の古い実行は止める
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ansible-lint:
+    name: Ansible Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # コレクションの置き場所 (ansible/collections/) を ansible.cfg から読む
+      ANSIBLE_CONFIG: ansible/ansible.cfg
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # ansible/ 全体を渡すと git の対象外の collections/ まで検査するため対象を絞る
+      - name: Run ansible-lint
+        uses: ansible/ansible-lint@b5609548ec49df35aabb89b6cb71de8f398cd195 # v26.11.1
+        with:
+          args: ansible/playbooks ansible/roles
+          requirements_file: ansible/requirements.yaml

@@ -1,0 +1,9 @@
+# ワークフローの uses: を SHA で固定しているため更新の PR で追う
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels:
+      - ci

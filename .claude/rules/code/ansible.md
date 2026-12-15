@@ -114,13 +114,8 @@
 
 ## 変えたあとの確認
 
-- 次のコマンドが通ること。`ansible/` 全体を渡すと git の対象外の `collections/` まで検査するため渡さない。
-
-  ```sh
-  ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-lint==26.11.1 --with ansible-core==2.19.15 \
-    ansible-lint --profile production ansible/playbooks ansible/roles
-  ```
-
+- `just ansible-lint` が通ること。CI (`.github/workflows/ci-ansible.yaml`) も同じ設定で検査する。
+  - 検査の対象は `ansible/playbooks` と `ansible/roles` だけにする。`ansible/` 全体を渡すと git の対象外の `collections/` まで検査するため。
 - `local.yaml` で 2 回実行して 2 回目が `changed=0` になること。設定ファイルを変えたときは 1 回目にコンテナが作り直されること。
 - 実行の出力に `DEPRECATION WARNING` が出ないこと。
 

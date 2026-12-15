@@ -1,0 +1,3 @@
+# ansible-lint の設定。ローカルと CI で同じ検査にする
+# 実行は just ansible-lint (検査の対象は ansible/playbooks と ansible/roles)
+profile: production
