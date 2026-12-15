@@ -1,5 +1,7 @@
 # 受け側 (監視サーバー) を設定する
 - name: Set up the monitoring server
   hosts: lgtm
+  # ファクトは使わないため集めない
+  gather_facts: false
   roles:
     - lgtm

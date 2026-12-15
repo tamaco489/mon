@@ -1,0 +1,34 @@
+# ロールの引数の検証。default は defaults/main.yaml と同じ値にする
+argument_specs:
+  main:
+    short_description: 個別構成の監視サーバーを配置して起動する
+    options:
+      lgtm_dest:
+        type: path
+        default: /opt/telemetry-lab
+        description: 配置先 (この下に monitoring/ と dashboards/ を置く)
+      lgtm_project_name:
+        type: str
+        default: telemetry-lab-monitoring
+        description: Compose のプロジェクト名
+      lgtm_bind_address:
+        type: str
+        default: 127.0.0.1
+        description: ホストに開けるアドレス
+      lgtm_otlp_grpc_port:
+        type: int
+        default: 14317
+        description: OTLP gRPC のポート
+      lgtm_otlp_http_port:
+        type: int
+        default: 14318
+        description: OTLP HTTP のポート
+      lgtm_grafana_port:
+        type: int
+        default: 13000
+        description: Grafana のポート
+      lgtm_grafana_admin_password:
+        type: str
+        required: true
+        no_log: true
+        description: Grafana の管理者のパスワード。秘密のため既定値を置かず git の対象外のファイルで渡す
