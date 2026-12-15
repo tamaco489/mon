@@ -1,8 +1,8 @@
 # 配置先 (このディレクトリの下に monitoring/ と dashboards/ を置く)
-lgtm_dest: /opt/telemetry-lab
+lgtm_dest: /opt/mon
 
 # Compose のプロジェクト名
-lgtm_project_name: telemetry-lab-monitoring
+lgtm_project_name: mon
 
 # ホストに開けるアドレスとポート
 lgtm_bind_address: 127.0.0.1
