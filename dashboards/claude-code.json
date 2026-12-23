@@ -496,7 +496,7 @@
                         "id": "color",
                         "value": {
                           "mode": "fixed",
-                          "fixedColor": "yellow"
+                          "fixedColor": "super-light-green"
                         }
                       }
                     ]
@@ -2765,7 +2765,7 @@
                             "options": {
                               "pattern": "^claude-haiku-4.*",
                               "result": {
-                                "color": "yellow",
+                                "color": "super-light-green",
                                 "index": 0
                               }
                             }
@@ -3577,7 +3577,7 @@
                         "id": "color",
                         "value": {
                           "mode": "fixed",
-                          "fixedColor": "yellow"
+                          "fixedColor": "super-light-green"
                         }
                       }
                     ]
@@ -4031,7 +4031,7 @@
                         "id": "color",
                         "value": {
                           "mode": "fixed",
-                          "fixedColor": "yellow"
+                          "fixedColor": "super-light-green"
                         }
                       }
                     ]
