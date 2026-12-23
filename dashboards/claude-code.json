@@ -429,7 +429,7 @@
                   {
                     "matcher": {
                       "id": "byRegexp",
-                      "options": "claude-opus-5-6.*"
+                      "options": "claude-opus-5-5.*"
                     },
                     "properties": [
                       {
@@ -459,7 +459,7 @@
                   {
                     "matcher": {
                       "id": "byRegexp",
-                      "options": "claude-sonnet-5-6.*"
+                      "options": "claude-sonnet-5-5.*"
                     },
                     "properties": [
                       {
@@ -2783,7 +2783,7 @@
                           {
                             "type": "regex",
                             "options": {
-                              "pattern": "^claude-opus-5-6.*",
+                              "pattern": "^claude-opus-5-5.*",
                               "result": {
                                 "color": "super-light-purple",
                                 "index": 2
@@ -2803,7 +2803,7 @@
                           {
                             "type": "regex",
                             "options": {
-                              "pattern": "^claude-sonnet-5-6.*",
+                              "pattern": "^claude-sonnet-5-5.*",
                               "result": {
                                 "color": "super-light-blue",
                                 "index": 4
@@ -3510,7 +3510,7 @@
                   {
                     "matcher": {
                       "id": "byRegexp",
-                      "options": "claude-opus-5-6.*"
+                      "options": "claude-opus-5-5.*"
                     },
                     "properties": [
                       {
@@ -3540,7 +3540,7 @@
                   {
                     "matcher": {
                       "id": "byRegexp",
-                      "options": "claude-sonnet-5-6.*"
+                      "options": "claude-sonnet-5-5.*"
                     },
                     "properties": [
                       {
@@ -3964,7 +3964,7 @@
                   {
                     "matcher": {
                       "id": "byRegexp",
-                      "options": "claude-opus-5-6.*"
+                      "options": "claude-opus-5-5.*"
                     },
                     "properties": [
                       {
@@ -3994,7 +3994,7 @@
                   {
                     "matcher": {
                       "id": "byRegexp",
-                      "options": "claude-sonnet-5-6.*"
+                      "options": "claude-sonnet-5-5.*"
                     },
                     "properties": [
                       {
