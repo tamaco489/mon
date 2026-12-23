@@ -37,7 +37,7 @@
         "spec": {
           "id": 10,
           "title": "リポジトリ別のコスト",
-          "description": "どのプロジェクトにコストがかかっているかが分かる。\n\n数え方\n- リポジトリごとのコストの合計。\n- リポジトリの外での作業は名前なしでまとめて表示する。\n\n見方\n- バーが長いリポジトリがコストの多くを使っている。",
+          "description": "どのプロジェクトにコストがかかっているかが分かる。\n\n数え方\n- リポジトリごとのコストの合計。\n- リポジトリの外での作業は「(リポジトリ外)」にまとめて表示する。\n\n見方\n- バーが長いリポジトリがコストの多くを使っている。",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -55,7 +55,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "topk(10, sum by (vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | unwrap cost_usd [$__range])))",
+                        "expr": "topk(10, sum by (vcs_repository_name) (sum_over_time({service_name=\"claude-code\"} | event_name=\"api_request\" | vcs_repository_name=~\"$repo\" | label_format vcs_repository_name=`{{if .vcs_repository_name}}{{.vcs_repository_name}}{{else}}(リポジトリ外){{end}}` | unwrap cost_usd [$__range])))",
                         "legendFormat": "{{vcs_repository_name}}",
                         "queryType": "instant"
                       }
@@ -496,7 +496,7 @@
                         "id": "color",
                         "value": {
                           "mode": "fixed",
-                          "fixedColor": "yellow"
+                          "fixedColor": "super-light-green"
                         }
                       }
                     ]
@@ -2765,7 +2765,7 @@
                             "options": {
                               "pattern": "^claude-haiku-4.*",
                               "result": {
-                                "color": "yellow",
+                                "color": "super-light-green",
                                 "index": 0
                               }
                             }
@@ -3577,7 +3577,7 @@
                         "id": "color",
                         "value": {
                           "mode": "fixed",
-                          "fixedColor": "yellow"
+                          "fixedColor": "super-light-green"
                         }
                       }
                     ]
@@ -4031,7 +4031,7 @@
                         "id": "color",
                         "value": {
                           "mode": "fixed",
-                          "fixedColor": "yellow"
+                          "fixedColor": "super-light-green"
                         }
                       }
                     ]
