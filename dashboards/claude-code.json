@@ -346,10 +346,12 @@
                     "options": {
                       "indexByName": {
                         "claude-fable-5-2": 0,
-                        "claude-opus-5-5": 1,
-                        "claude-sonnet-5-5": 2,
-                        "claude-haiku-5-5": 3,
-                        "claude-haiku-4-5-20251001": 4
+                        "claude-opus-5-6": 1,
+                        "claude-opus-5-5": 2,
+                        "claude-sonnet-5-6": 3,
+                        "claude-sonnet-5-5": 4,
+                        "claude-haiku-5-5": 5,
+                        "claude-haiku-4-5-20251001": 6
                       }
                     }
                   }
@@ -427,6 +429,21 @@
                   {
                     "matcher": {
                       "id": "byRegexp",
+                      "options": "claude-opus-5-6.*"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "super-light-purple"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byRegexp",
                       "options": "claude-sonnet.*"
                     },
                     "properties": [
@@ -435,6 +452,21 @@
                         "value": {
                           "mode": "fixed",
                           "fixedColor": "blue"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byRegexp",
+                      "options": "claude-sonnet-5-6.*"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "super-light-blue"
                         }
                       }
                     ]
@@ -2751,10 +2783,30 @@
                           {
                             "type": "regex",
                             "options": {
+                              "pattern": "^claude-opus-5-6.*",
+                              "result": {
+                                "color": "super-light-purple",
+                                "index": 2
+                              }
+                            }
+                          },
+                          {
+                            "type": "regex",
+                            "options": {
                               "pattern": "^claude-opus.*",
                               "result": {
                                 "color": "purple",
-                                "index": 2
+                                "index": 3
+                              }
+                            }
+                          },
+                          {
+                            "type": "regex",
+                            "options": {
+                              "pattern": "^claude-sonnet-5-6.*",
+                              "result": {
+                                "color": "super-light-blue",
+                                "index": 4
                               }
                             }
                           },
@@ -2764,7 +2816,7 @@
                               "pattern": "^claude-sonnet.*",
                               "result": {
                                 "color": "blue",
-                                "index": 3
+                                "index": 5
                               }
                             }
                           },
@@ -2774,7 +2826,7 @@
                               "pattern": "^claude-haiku.*",
                               "result": {
                                 "color": "green",
-                                "index": 4
+                                "index": 6
                               }
                             }
                           }
@@ -3383,10 +3435,12 @@
                       "indexByName": {
                         "day": 0,
                         "claude-fable-5-2": 1,
-                        "claude-opus-5-5": 2,
-                        "claude-sonnet-5-5": 3,
-                        "claude-haiku-5-5": 4,
-                        "claude-haiku-4-5-20251001": 5
+                        "claude-opus-5-6": 2,
+                        "claude-opus-5-5": 3,
+                        "claude-sonnet-5-6": 4,
+                        "claude-sonnet-5-5": 5,
+                        "claude-haiku-5-5": 6,
+                        "claude-haiku-4-5-20251001": 7
                       }
                     }
                   }
@@ -3456,6 +3510,21 @@
                   {
                     "matcher": {
                       "id": "byRegexp",
+                      "options": "claude-opus-5-6.*"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "super-light-purple"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byRegexp",
                       "options": "claude-sonnet.*"
                     },
                     "properties": [
@@ -3464,6 +3533,21 @@
                         "value": {
                           "mode": "fixed",
                           "fixedColor": "blue"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byRegexp",
+                      "options": "claude-sonnet-5-6.*"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "super-light-blue"
                         }
                       }
                     ]
@@ -3796,10 +3880,12 @@
                     "options": {
                       "indexByName": {
                         "claude-fable-5-2": 0,
-                        "claude-opus-5-5": 1,
-                        "claude-sonnet-5-5": 2,
-                        "claude-haiku-5-5": 3,
-                        "claude-haiku-4-5-20251001": 4
+                        "claude-opus-5-6": 1,
+                        "claude-opus-5-5": 2,
+                        "claude-sonnet-5-6": 3,
+                        "claude-sonnet-5-5": 4,
+                        "claude-haiku-5-5": 5,
+                        "claude-haiku-4-5-20251001": 6
                       }
                     }
                   }
@@ -3878,6 +3964,21 @@
                   {
                     "matcher": {
                       "id": "byRegexp",
+                      "options": "claude-opus-5-6.*"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "super-light-purple"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byRegexp",
                       "options": "claude-sonnet.*"
                     },
                     "properties": [
@@ -3886,6 +3987,21 @@
                         "value": {
                           "mode": "fixed",
                           "fixedColor": "blue"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byRegexp",
+                      "options": "claude-sonnet-5-6.*"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "super-light-blue"
                         }
                       }
                     ]
