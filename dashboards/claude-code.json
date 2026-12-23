@@ -37,7 +37,7 @@
         "spec": {
           "id": 10,
           "title": "リポジトリ別のコスト",
-          "description": "どのプロジェクトにコストがかかっているかが分かる。\n\n数え方\n- リポジトリごとのコストの合計。\n- リポジトリの外での作業は「(リポジトリ外)」にまとめて表示する。\n\n見方\n- バーが長いリポジトリがコストの多くを使っている。",
+          "description": "どのプロジェクトにコストがかかっているかが分かる。\n\n数え方\n- リポジトリごとのコストの合計。\n- コストの多い順に並べる。\n- リポジトリの外での作業は「(リポジトリ外)」にまとめて表示する。\n\n見方\n- バーが長いリポジトリがコストの多くを使っている。",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -65,7 +65,29 @@
                   }
                 }
               ],
-              "transformations": [],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "merge",
+                  "spec": {
+                    "options": {}
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "sortBy",
+                  "spec": {
+                    "options": {
+                      "sort": [
+                        {
+                          "field": "Value #A",
+                          "desc": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
               "queryOptions": {}
             }
           },
