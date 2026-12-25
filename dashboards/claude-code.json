@@ -928,7 +928,7 @@
         "spec": {
           "id": 19,
           "title": "API エラー (ステータス別)",
-          "description": "エラーの原因が利用の上限か API 側の障害かを見分けられる。\n\n数え方\n- API リクエストが失敗した回数をステータスコードごとに数える。\n\n見方\n- 429: 利用の上限に達した。\n- 5xx: API 側の障害。\n- 表示がなければ期間中にエラーはない。",
+          "description": "エラーの原因が利用の上限か API 側の障害かを見分けられる。\n\n数え方\n- API リクエストが失敗した回数をステータスコードごとに数える。\n\n見方\n- 429: 利用の上限に達した。\n- 5xx: API 側の障害。\n- 応答なし: 接続の失敗などで API から応答がなかった。\n- 表示がなければ期間中にエラーはない。",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -946,7 +946,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (status_code) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_error\" | vcs_repository_name=~\"$repo\" [$__range]))",
+                        "expr": "sum by (status_code) (count_over_time({service_name=\"claude-code\"} | event_name=\"api_error\" | vcs_repository_name=~\"$repo\" | label_format status_code=`{{ if .status_code }}{{ .status_code }}{{ else }}応答なし (接続エラーなど){{ end }}` [$__range]))",
                         "legendFormat": "{{status_code}}",
                         "queryType": "instant"
                       }
