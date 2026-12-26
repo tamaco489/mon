@@ -59,7 +59,7 @@ just ansible-lgtm local
 | ------------------------------------------------- | ------------------------------------------------------------ |
 | `ansible/inventories/<環境>/hosts.yaml`           | 対象のホスト                                                 |
 | `ansible/inventories/<環境>/group_vars/lgtm.yaml` | アドレス、ポート、配置先                                     |
-| `ansible/secrets/<環境>.yaml`                     | `lgtm_grafana_admin_password` (Grafana の管理者のパスワード) |
+| `ansible/secrets/<環境>.yaml`                     | `lgtm_grafana_admin_password` (Grafana の管理者のパスワード) と `lgtm_slack_webhook_url` (Slack の Webhook URL) |
 
 - 受け側を変えずに差分だけ見るときは `just ansible-check <環境>` を実行します。設定ファイルと環境ファイルを比べます。コンテナの起動は行いません。
 - `claude_client` ロールは送る側の `~/.claude/settings.json` の `env` にテレメトリーのキーを設定します。実行は `just ansible-client <環境>` で差分だけ見るときは `just ansible-client-check <環境>` です。
@@ -68,6 +68,21 @@ just ansible-lgtm local
 - 設定ファイルが変わったときだけコンテナを作り直します。変わっていなければ 2 回目の実行で変更はありません。
 - `ansible-core` と `community.docker` の版は `ansible/requirements.txt` と `ansible/requirements.yaml` で固定しています。
 - Docker のインストールと名前解決 (`avahi-daemon`) は専用 PC を用意してから足します。
+
+## アラート
+
+Claude Code の API エラーを Slack に通知します。設定は `monitoring/grafana/alerting/` にあり画面からは編集できません。
+
+| 対象                    | まとめ方                        | 解消の通知 |
+| ----------------------- | ------------------------------- | ---------- |
+| 429                     | 直近 1 時間に 1 件でもあれば発火 | なし       |
+| 429 以外 (接続エラーなど) | 直近 15 分に 1 件でもあれば発火   | あり       |
+
+- Slack app の Incoming Webhook を作って URL を `monitoring/.env` の `SLACK_WEBHOOK_URL` に書きます。空だと起動しません。
+- 発火が続く間は約 4 時間ごとに再通知します。
+- 通知のリンクは `GRAFANA_ROOT_URL` (既定は `http://localhost:13000/`) を使います。
+- ファイルを変えたあとは `just restart` で、`.env` を変えたあとは `just up` で反映します。
+- ファイルから定義を消しても Grafana の設定は残ります。`deleteRules` などで消します。
 
 ## 保持期間
 

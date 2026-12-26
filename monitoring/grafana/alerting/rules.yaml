@@ -1,0 +1,104 @@
+# API エラーのアラート。429 はまとまって出るためクエリの窓を長くする
+# 窓の中で続く間は発火したままになり新しい通知は出ない
+# sum by (status_code) で集約してメールアドレスなどのラベルが通知に出ないようにする
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: claude-code-api-error
+    folder: Claude Code alerts
+    interval: 1m
+    rules:
+      - uid: claude_api_error_429
+        title: Claude Code API 429
+        condition: C
+        for: 0s
+        # エラーが 0 件のときはクエリが系列を返さない
+        noDataState: OK
+        # 起動直後やスリープからの復帰で一時的に失敗するため直前の状態を保つ
+        execErrState: KeepLast
+        annotations:
+          status: 'HTTP 429'
+          count: '{{ printf "%.0f" $values.B.Value }}'
+          window: 直近 1 時間
+        notification_settings:
+          receiver: slack-api-429
+          group_wait: 30s
+          group_interval: 1m
+          repeat_interval: 4h
+        data:
+          - refId: A
+            datasourceUid: loki
+            relativeTimeRange:
+              from: 3600
+              to: 0
+            model:
+              refId: A
+              queryType: instant
+              expr: >-
+                sum by (status_code) (count_over_time({service_name="claude-code"}
+                | event_name="api_error" | status_code="429" [1h]))
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: reduce
+              expression: A
+              reducer: last
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+      - uid: claude_api_error_other
+        title: Claude Code API error
+        condition: C
+        for: 0s
+        # エラーが 0 件のときはクエリが系列を返さない
+        noDataState: OK
+        # 起動直後やスリープからの復帰で一時的に失敗するため直前の状態を保つ
+        execErrState: KeepLast
+        annotations:
+          status: '{{ if eq $labels.status_code "none" }}応答なし (接続エラーなど){{ else }}HTTP {{ $labels.status_code }}{{ end }}'
+          count: '{{ printf "%.0f" $values.B.Value }}'
+          window: 直近 15 分
+        notification_settings:
+          receiver: slack-api-error
+          group_wait: 30s
+          group_interval: 1m
+          repeat_interval: 4h
+        data:
+          - refId: A
+            datasourceUid: loki
+            relativeTimeRange:
+              from: 900
+              to: 0
+            model:
+              refId: A
+              queryType: instant
+              expr: >-
+                sum by (status_code) (count_over_time({service_name="claude-code"}
+                | event_name="api_error" | status_code!="429"
+                | label_format status_code=`{{ if .status_code }}{{ .status_code }}{{ else }}none{{ end }}` [15m]))
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: reduce
+              expression: A
+              reducer: last
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]

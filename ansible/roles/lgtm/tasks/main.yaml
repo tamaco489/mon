@@ -9,6 +9,7 @@
     - monitoring/loki
     - monitoring/tempo
     - monitoring/grafana
+    - monitoring/grafana/alerting
     - dashboards
 
 - name: Copy the configuration files
@@ -23,6 +24,9 @@
     - monitoring/loki/config.yaml
     - monitoring/tempo/config.yaml
     - monitoring/grafana/datasources.yaml
+    - monitoring/grafana/alerting/contact-points.yaml
+    - monitoring/grafana/alerting/rules.yaml
+    - monitoring/grafana/alerting/templates.yaml
     - dashboards/provider.yaml
     - dashboards/claude-code.json
   register: lgtm_files

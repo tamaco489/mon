@@ -10,4 +10,4 @@ lgtm_otlp_grpc_port: 14317
 lgtm_otlp_http_port: 14318
 lgtm_grafana_port: 13000
 
-# lgtm_grafana_admin_password は秘密のため既定値を置かない (git の対象外のファイルで渡す)
+# lgtm_grafana_admin_password と lgtm_slack_webhook_url は秘密のため既定値を置かない (git の対象外のファイルで渡す)

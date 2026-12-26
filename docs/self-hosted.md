@@ -59,7 +59,7 @@ Before using it, write the actual values in git-ignored files (see `ansible/inve
 | ------------------------------------------------ | ---------------------------------------------------------- |
 | `ansible/inventories/<env>/hosts.yaml`           | Target host                                                |
 | `ansible/inventories/<env>/group_vars/lgtm.yaml` | Address, ports and destination directory                   |
-| `ansible/secrets/<env>.yaml`                     | `lgtm_grafana_admin_password` (the Grafana admin password) |
+| `ansible/secrets/<env>.yaml`                     | `lgtm_grafana_admin_password` (the Grafana admin password) and `lgtm_slack_webhook_url` (the Slack webhook URL) |
 
 - To see the differences without changing the host, run `just ansible-check <env>`. Configuration files and the environment file are compared. Starting the containers is skipped.
 - The `claude_client` role sets the telemetry keys in `env` of `~/.claude/settings.json` on the sending side. Run it with `just ansible-client <env>`, and see only the differences with `just ansible-client-check <env>`.
@@ -68,6 +68,21 @@ Before using it, write the actual values in git-ignored files (see `ansible/inve
 - Containers are recreated only when a configuration file changes. If nothing changed, a second run reports no changes.
 - The versions of `ansible-core` and `community.docker` are pinned in `ansible/requirements.txt` and `ansible/requirements.yaml`.
 - Installing Docker and name resolution (`avahi-daemon`) will be added once the dedicated machine is ready.
+
+## Alerts
+
+API errors of Claude Code are sent to Slack. The settings are in `monitoring/grafana/alerting/` and cannot be edited in the UI.
+
+| Target                             | When it fires                  | Resolved message |
+| ---------------------------------- | ------------------------------ | ---------------- |
+| 429                                | Any event in the last hour     | No               |
+| Other than 429 (connection errors) | Any event in the last 15 minutes | Yes            |
+
+- Create an Incoming Webhook in a Slack app and put its URL in `SLACK_WEBHOOK_URL` in `monitoring/.env`. The stack does not start if it is empty.
+- While an alert keeps firing, it is sent again about every 4 hours.
+- Links in messages use `GRAFANA_ROOT_URL` (`http://localhost:13000/` by default).
+- Apply file changes with `just restart`, and `.env` changes with `just up`.
+- Removing a definition from the files does not remove it from Grafana. Use `deleteRules` and similar keys.
 
 ## Retention
 
