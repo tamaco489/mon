@@ -32,3 +32,8 @@ argument_specs:
         required: true
         no_log: true
         description: Grafana の管理者のパスワード。秘密のため既定値を置かず git の対象外のファイルで渡す
+      lgtm_slack_webhook_url:
+        type: str
+        required: true
+        no_log: true
+        description: アラートを送る Slack の Incoming Webhook の URL。秘密のため既定値を置かず git の対象外のファイルで渡す
