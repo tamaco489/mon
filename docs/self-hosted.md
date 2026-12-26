@@ -75,11 +75,12 @@ API errors of Claude Code are sent to Slack. The settings are in `monitoring/gra
 
 | Target                             | When it fires                  | Resolved message |
 | ---------------------------------- | ------------------------------ | ---------------- |
-| 429                                | Any event in the last hour     | No               |
+| 429                                | Any event in the last 15 minutes; keeps firing until a later request succeeds | Yes |
 | Other than 429 (connection errors) | Any event in the last 15 minutes | Yes            |
 
 - Create an Incoming Webhook in a Slack app and put its URL in `SLACK_WEBHOOK_URL` in `monitoring/.env`. The stack does not start if it is empty.
-- While an alert keeps firing, it is sent again about every 4 hours.
+- While an alert keeps firing, it is sent again about every 24 hours for 429 and every 4 hours for the others.
+- The 429 alert resolves when there has been no 429 for 15 minutes and a later request succeeded. It also resolves once the last 429 is older than 24 hours.
 - Links in messages use `GRAFANA_ROOT_URL` (`http://localhost:13000/` by default).
 - Apply file changes with `just restart`, and `.env` changes with `just up`.
 - Removing a definition from the files does not remove it from Grafana. Use `deleteRules` and similar keys.
