@@ -1,5 +1,5 @@
-# API エラーのアラート。429 はまとまって出るためクエリの窓を長くする
-# 窓の中で続く間は発火したままになり新しい通知は出ない
+# API エラーのアラート。429 はまとまって出るため発火が続く間は新しい通知を出さない
+# 429 の解消は 15 分 429 がなくそのあとに成功したリクエストがあること
 # sum by (status_code) で集約してメールアドレスなどのラベルが通知に出ないようにする
 apiVersion: 1
 
@@ -20,24 +20,38 @@ groups:
         annotations:
           status: 'HTTP 429'
           count: '{{ printf "%.0f" $values.B.Value }}'
-          window: 直近 1 時間
+          window: 直近 15 分
         notification_settings:
           receiver: slack-api-429
           group_wait: 30s
           group_interval: 1m
-          repeat_interval: 4h
+          # 成功がないまま放置している間は発火が続くため再通知の間隔を長くする
+          repeat_interval: 24h
         data:
           - refId: A
             datasourceUid: loki
             relativeTimeRange:
-              from: 3600
+              from: 900
               to: 0
             model:
               refId: A
               queryType: instant
+              # 直近 15 分の 429 の件数を返す。0 件でも最後の 429 のあとに成功がなければ 0 を返して発火を続ける
+              # 裏で動くリクエストの成功は会話が使えることを示さないため除く
               expr: >-
-                sum by (status_code) (count_over_time({service_name="claude-code"}
-                | event_name="api_error" | status_code="429" [1h]))
+                sum(count_over_time({service_name="claude-code"}
+                | event_name="api_error" | status_code="429" [15m]))
+                or
+                0 * (
+                max(max_over_time({service_name="claude-code"}
+                | event_name="api_error" | status_code="429"
+                | label_format ts=`{{ __timestamp__ | unixEpoch }}` | keep ts | unwrap ts [24h]))
+                >
+                (max(max_over_time({service_name="claude-code"}
+                | event_name="api_request" | request_status="" | query_source!="agent_summary"
+                | label_format ts=`{{ __timestamp__ | unixEpoch }}` | keep ts | unwrap ts [24h]))
+                or vector(0))
+                )
           - refId: B
             datasourceUid: __expr__
             model:
@@ -54,7 +68,8 @@ groups:
               conditions:
                 - evaluator:
                     type: gt
-                    params: [0]
+                    # 成功を待っている間の 0 も発火にする
+                    params: [-1]
       - uid: claude_api_error_other
         title: Claude Code API error
         condition: C
