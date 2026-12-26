@@ -1,0 +1,25 @@
+# 通知先の Slack。解消の通知の有無は contact point ごとにしか変えられないため 2 つに分ける
+# Webhook URL は秘密のため環境変数で渡す
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: slack-api-429
+    receivers:
+      - uid: slack_api_429
+        type: slack
+        disableResolveMessage: true
+        settings:
+          url: $SLACK_WEBHOOK_URL
+          title: '{{ template "mon.title" . }}'
+          text: '{{ template "mon.text" . }}'
+  - orgId: 1
+    name: slack-api-error
+    receivers:
+      - uid: slack_api_error
+        type: slack
+        disableResolveMessage: false
+        settings:
+          url: $SLACK_WEBHOOK_URL
+          title: '{{ template "mon.title" . }}'
+          text: '{{ template "mon.text" . }}'

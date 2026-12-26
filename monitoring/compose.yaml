@@ -65,9 +65,14 @@ services:
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
       GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      # 空だとアラートの読み込みに失敗して Grafana が起動しないため起動前に止める
+      SLACK_WEBHOOK_URL: "${SLACK_WEBHOOK_URL:?monitoring/.env に SLACK_WEBHOOK_URL を書く}"
+      # 通知のリンクに使う
+      GF_SERVER_ROOT_URL: "${GRAFANA_ROOT_URL:-http://localhost:${GRAFANA_PORT:-13000}/}"
     volumes:
       - grafana-data:/var/lib/grafana
       - ./grafana/datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
+      - ./grafana/alerting:/etc/grafana/provisioning/alerting:ro
       - ../dashboards/provider.yaml:/etc/grafana/provisioning/dashboards/provider.yaml:ro
       - ../dashboards:/etc/mon/dashboards:ro
 

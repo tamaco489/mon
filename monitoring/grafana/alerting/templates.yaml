@@ -1,0 +1,11 @@
+# Slack に送る本文。既定の本文はラベルをすべて出すため出す項目をここで限る
+apiVersion: 1
+
+templates:
+  - orgId: 1
+    name: mon-slack
+    template: |
+      {{ define "mon.title" }}{{ if eq .Status "firing" }}Claude Code API エラー{{ else }}Claude Code API エラー解消{{ end }}{{ end }}
+      {{ define "mon.text" }}{{ range .Alerts }}{{ if eq .Status "firing" }}{{ .Annotations.status }}: {{ .Annotations.count }} 件 ({{ .Annotations.window }})
+      {{ else }}{{ .Annotations.status }}: 解消
+      {{ end }}{{ end }}<{{ .ExternalURL }}d/claude-code-usage|ダッシュボードを開く>{{ end }}
