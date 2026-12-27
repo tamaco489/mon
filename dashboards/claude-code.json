@@ -100,7 +100,7 @@
                 "displayMode": "basic",
                 "maxVizHeight": 32,
                 "minVizHeight": 16,
-                "namePlacement": "top",
+                "namePlacement": "left",
                 "orientation": "horizontal",
                 "reduceOptions": {
                   "calcs": [],
@@ -110,8 +110,8 @@
                 "showUnfilled": true,
                 "sizing": "manual",
                 "text": {
-                  "titleSize": 14,
-                  "valueSize": 16
+                  "titleSize": 11,
+                  "valueSize": 14
                 },
                 "valueMode": "color"
               },
@@ -1278,7 +1278,7 @@
                 "displayMode": "basic",
                 "maxVizHeight": 32,
                 "minVizHeight": 16,
-                "namePlacement": "top",
+                "namePlacement": "left",
                 "orientation": "horizontal",
                 "reduceOptions": {
                   "calcs": [],
@@ -1288,8 +1288,8 @@
                 "showUnfilled": true,
                 "sizing": "manual",
                 "text": {
-                  "titleSize": 14,
-                  "valueSize": 16
+                  "titleSize": 11,
+                  "valueSize": 14
                 },
                 "valueMode": "color"
               },
@@ -3655,7 +3655,7 @@
                 "displayMode": "basic",
                 "maxVizHeight": 32,
                 "minVizHeight": 16,
-                "namePlacement": "top",
+                "namePlacement": "left",
                 "orientation": "horizontal",
                 "reduceOptions": {
                   "calcs": [],
@@ -3665,8 +3665,8 @@
                 "showUnfilled": true,
                 "sizing": "manual",
                 "text": {
-                  "titleSize": 14,
-                  "valueSize": 16
+                  "titleSize": 11,
+                  "valueSize": 14
                 },
                 "valueMode": "color"
               },
