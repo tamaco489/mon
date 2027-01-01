@@ -43,7 +43,7 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 | grafana/otel-lgtm | 0.43.0     | 各コンポーネントの版をそろえる基準 (このイメージ自体は動かさない)                      |
 | just              | 1.46.0     | 作業のレシピ (`just up`、`just down` など。`just` だけで一覧を表示する)                |
 | uv                | 0.9.26     | Ansible 関連のツールを版を指定して実行する (`uvx`)                                     |
-| ansible-core      | 2.19.15    | 監視の構成を配る Ansible (固定。`ansible/requirements.txt`)                            |
+| ansible-core      | 2.22.1     | 監視の構成を配る Ansible (固定。`ansible/requirements.txt`)                            |
 | community.docker  | 5.4.2      | Ansible から Docker Compose を操作するコレクション (固定。`ansible/requirements.yaml`) |
 | ansible-lint      | 26.11.1    | `ansible/` の静的検査 (固定。`just ansible-lint` と CI)                                |
 

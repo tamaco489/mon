@@ -62,12 +62,15 @@ Before using it, write the actual values in git-ignored files (see `ansible/inve
 | `ansible/secrets/<env>.yaml`                     | `lgtm_grafana_admin_password` (the Grafana admin password) and `lgtm_slack_webhook_url` (the Slack webhook URL) |
 
 - To see the differences without changing the host, run `just ansible-check <env>`. Configuration files and the environment file are compared. Starting the containers is skipped.
+- For a host that needs sudo, set `ansible_become: true` in `group_vars/lgtm.yaml` and run `just ansible-lgtm <env> --ask-become-pass`. The same applies to `just ansible-check`.
+- To listen for OTLP HTTP on a different address, change `lgtm_otlp_http_bind_address`. Set it to `127.0.0.1` when unused so that it is not reachable from outside the host.
+- Change the host name in message links with `lgtm_grafana_host`.
 - The `claude_client` role sets the telemetry keys in `env` of `~/.claude/settings.json` on the sending side. Run it with `just ansible-client <env>`, and see only the differences with `just ansible-client-check <env>`.
   - The other settings and other keys in `env` are kept. The previous file is saved next to it as a backup when it changes.
   - Set the destination in `claude_client_otlp_endpoint` in `ansible/inventories/<env>/group_vars/claude_client.yaml`.
 - Containers are recreated only when a configuration file changes. If nothing changed, a second run reports no changes.
 - The versions of `ansible-core` and `community.docker` are pinned in `ansible/requirements.txt` and `ansible/requirements.yaml`.
-- Installing Docker and name resolution (`avahi-daemon`) will be added once the dedicated machine is ready.
+- Docker and the Compose plugin are not installed. Install them on the target host beforehand.
 
 ## Alerts
 

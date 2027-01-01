@@ -39,24 +39,24 @@ open:
 # ============================================================
 # Ansible の版を固定した環境で collection を入れる
 ansible-setup:
-    ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-core==2.19.15 ansible-galaxy collection install -r ansible/requirements.yaml -p ansible/collections
+    ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-core==2.22.1 ansible-galaxy collection install -r ansible/requirements.yaml -p ansible/collections
 
-# 受け側を設定する (例: just ansible-lgtm local)。インベントリと秘密は ansible/ の git の対象外のファイルを使う
-ansible-lgtm env:
-    ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-core==2.19.15 ansible-playbook -i ansible/inventories/{{env}}/hosts.yaml ansible/playbooks/site.yaml -e @ansible/secrets/{{env}}.yaml
+# 受け側を設定する (例: just ansible-lgtm local)。sudo が要るホストには --ask-become-pass を付ける。インベントリと秘密は ansible/ の git の対象外のファイルを使う
+ansible-lgtm env *args:
+    ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-core==2.22.1 ansible-playbook -i ansible/inventories/{{env}}/hosts.yaml ansible/playbooks/site.yaml -e @ansible/secrets/{{env}}.yaml {{args}}
 
-# 受け側を変更せずに差分だけ見る (例: just ansible-check local)。コンテナの起動と待機は行わない
-ansible-check env:
-    ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-core==2.19.15 ansible-playbook -i ansible/inventories/{{env}}/hosts.yaml ansible/playbooks/site.yaml -e @ansible/secrets/{{env}}.yaml --check --diff
+# 受け側を変更せずに差分だけ見る (例: just ansible-check local)。sudo が要るホストには --ask-become-pass を付ける。コンテナの起動と待機は行わない
+ansible-check env *args:
+    ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-core==2.22.1 ansible-playbook -i ansible/inventories/{{env}}/hosts.yaml ansible/playbooks/site.yaml -e @ansible/secrets/{{env}}.yaml --check --diff {{args}}
 
 # 送る側の ~/.claude/settings.json の env を設定する (例: just ansible-client local)。env 以外の設定は残る
 ansible-client env:
-    ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-core==2.19.15 ansible-playbook -i ansible/inventories/{{env}}/hosts.yaml ansible/playbooks/client.yaml
+    ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-core==2.22.1 ansible-playbook -i ansible/inventories/{{env}}/hosts.yaml ansible/playbooks/client.yaml
 
 # 送る側を変更せずに差分だけ見る (例: just ansible-client-check local)
 ansible-client-check env:
-    ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-core==2.19.15 ansible-playbook -i ansible/inventories/{{env}}/hosts.yaml ansible/playbooks/client.yaml --check --diff
+    ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-core==2.22.1 ansible-playbook -i ansible/inventories/{{env}}/hosts.yaml ansible/playbooks/client.yaml --check --diff
 
 # Ansible の静的検査をする (CI と同じ設定。collection は先に just ansible-setup で入れる)
 ansible-lint:
-    ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-lint==26.11.1 --with ansible-core==2.19.15 ansible-lint ansible/playbooks ansible/roles
+    ANSIBLE_CONFIG=ansible/ansible.cfg uvx --from ansible-lint==26.11.1 --with ansible-core==2.22.1 ansible-lint ansible/playbooks ansible/roles
