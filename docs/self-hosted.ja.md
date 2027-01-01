@@ -2,7 +2,7 @@
 
 [English](./self-hosted.md) | [日本語](./self-hosted.ja.md)
 
-Collector、Prometheus、Loki、Tempo、Grafana を個別のコンテナで動かす構成です。`monitoring/compose.yaml` で起動します。
+Collector、Prometheus、Loki、Tempo、Grafana を個別のコンテナで動かす構成です。Ansible でサーバーに配り `monitoring/compose.yaml` で起動します。
 
 ## 置き場所
 
@@ -10,9 +10,9 @@ Collector、Prometheus、Loki、Tempo、Grafana を個別のコンテナで動�
 | ------------- | ------------------------------------- |
 | `monitoring/` | Compose と各コンポーネントの設定      |
 | `ansible/`    | 受け側と送る側を設定する playbook     |
-| `dashboards/` | ダッシュボード (今の構成と共通で使う) |
+| `dashboards/` | Grafana が読み込むダッシュボード      |
 
-実際の値は `monitoring/.env` と `ansible/inventories/` に書きます。どちらも git の対象外で見本だけをコミットします。
+実際の値は `ansible/inventories/` と `ansible/secrets/` に書きます。どちらも git の対象外でインベントリの見本だけをコミットします。
 
 ## イメージの版
 
@@ -26,31 +26,13 @@ Collector、Prometheus、Loki、Tempo、Grafana を個別のコンテナで動�
 | Tempo          | `grafana/tempo:3.1.1`                  |
 | Grafana        | `grafana/grafana:13.3.2`               |
 
-## 使い方
-
-```sh
-just up
-```
-
-<http://localhost:13000> で Grafana が開きます。止めるときは `just down` を使います。データは名前付きボリュームに残ります。
-
-| ポート | 用途      |
-| ------ | --------- |
-| 14317  | OTLP gRPC |
-| 14318  | OTLP HTTP |
-| 13000  | Grafana   |
-
-Claude Code から送るには `OTEL_EXPORTER_OTLP_ENDPOINT` を `http://localhost:14317` にして起動し直します。
-
-アドレス、ポート、Grafana のパスワードは `monitoring/.env` で変えます (見本は `monitoring/.env.example`)。初期のユーザー名とパスワードはどちらも `admin` です。
-
 ## Ansible で配る
 
 `ansible/` の `lgtm` ロールが `monitoring/` と `dashboards/` を対象のホストに配って起動します。
 
 ```sh
 just ansible-setup
-just ansible-lgtm local
+just ansible-lgtm <環境>
 ```
 
 使う前に実際の値を git の対象外のファイルに書きます (見本は `ansible/inventories/example/`)。
@@ -71,6 +53,19 @@ just ansible-lgtm local
 - 設定ファイルが変わったときだけコンテナを作り直します。変わっていなければ 2 回目の実行で変更はありません。
 - `ansible-core` と `community.docker` の版は `ansible/requirements.txt` と `ansible/requirements.yaml` で固定しています。
 - Docker と Compose プラグインは入れません。対象のホストに先に入れておきます。
+- Grafana のユーザー名は `admin` です。パスワードは初回の起動だけに効きます。
+
+## サーバーでの操作
+
+コンテナの状態とログはサーバーに入って見ます。パスは `lgtm_dest` の既定 (`/opt/mon`) の場合です。
+
+```sh
+sudo docker compose -f /opt/mon/monitoring/compose.yaml ps
+sudo docker compose -f /opt/mon/monitoring/compose.yaml logs -f
+```
+
+- サーバーを再起動するとコンテナも自動で起動します。
+- データは名前付きボリュームに残ります。`docker compose down -v` はデータごと消すので注意してください。
 
 ## アラート
 
@@ -81,11 +76,11 @@ Claude Code の API エラーを Slack に通知します。設定は `monitorin
 | 429                     | 直近 15 分に 1 件でもあれば発火。そのあと成功がなければ発火を続ける | あり |
 | 429 以外 (接続エラーなど) | 直近 15 分に 1 件でもあれば発火   | あり       |
 
-- Slack app の Incoming Webhook を作って URL を `monitoring/.env` の `SLACK_WEBHOOK_URL` に書きます。空だと起動しません。
+- Slack app の Incoming Webhook を作って URL を `ansible/secrets/<環境>.yaml` の `lgtm_slack_webhook_url` に書きます。空だと起動しません。
 - 発火が続く間は 429 が約 24 時間ごとでほかは約 4 時間ごとに再通知します。
 - 429 の解消は 15 分 429 がなくそのあとに成功したリクエストがあることです。直近 24 時間に 429 がなくなれば成功がなくても解消します。
-- 通知のリンクは `GRAFANA_ROOT_URL` (既定は `http://localhost:13000/`) を使います。
-- ファイルを変えたあとは `just restart` で、`.env` を変えたあとは `just up` で反映します。
+- 通知のリンクは `lgtm_grafana_host` と `lgtm_grafana_port` から作ります。
+- 設定を変えたあとは `just ansible-lgtm <環境>` で反映します。
 - ファイルから定義を消しても Grafana の設定は残ります。`deleteRules` などで消します。
 
 ## 保持期間

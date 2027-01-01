@@ -4,7 +4,7 @@
 
 ## このリポジトリについて
 
-Claude Code のテレメトリーを手元で受け取って Grafana で可視化するための検証用リポジトリです。
+Claude Code のテレメトリーを自分のサーバーで受け取って Grafana で可視化するためのリポジトリです。
 
 Claude Code はメトリクス、ログ (イベント)、トレースを OpenTelemetry の形式で送れます。このリポジトリではそれを受け取って保存し表示するまでの一式を Docker Compose の 5 つのコンテナで動かします。
 
@@ -17,7 +17,7 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 - [Claude Code の監視 (公式)](https://code.claude.com/docs/en/monitoring-usage)
 - [grafana/otel-lgtm (GitHub)](https://github.com/grafana/docker-otel-lgtm)
 
-現在は第 1 段階で 1 台の MacBook の中だけで動かしています。第 2 段階では専用の PC に移す予定です。
+監視のコンテナは Claude Code を使う端末とは別の専用のサーバーで動かします。サーバーには Ansible で配ります。
 
 ## 目的
 
@@ -27,7 +27,7 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 
 ## 対象外
 
-- 複数人や複数の端末からの利用。ポートは `127.0.0.1` にだけ開けている。
+- 複数人や複数の端末からの利用。ダッシュボードは利用者や端末を分けて表示しない。
 - 長期の保存とバックアップ。
 - 請求額の確認。表示するコストは Claude Code が計算した見積もりなので実際の請求とは異なることがある。
 
@@ -41,7 +41,7 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 | Docker            | 29.8.2     | コンテナの実行                                                                         |
 | Docker Compose    | 5.5.0      | コンテナの定義 (`monitoring/compose.yaml`)                                             |
 | grafana/otel-lgtm | 0.43.0     | 各コンポーネントの版をそろえる基準 (このイメージ自体は動かさない)                      |
-| just              | 1.46.0     | 作業のレシピ (`just up`、`just down` など。`just` だけで一覧を表示する)                |
+| just              | 1.46.0     | 作業のレシピ (`just ansible-lgtm` など。`just` だけで一覧を表示する)                   |
 | uv                | 0.9.26     | Ansible 関連のツールを版を指定して実行する (`uvx`)                                     |
 | ansible-core      | 2.22.1     | 監視の構成を配る Ansible (固定。`ansible/requirements.txt`)                            |
 | community.docker  | 5.4.2      | Ansible から Docker Compose を操作するコレクション (固定。`ansible/requirements.yaml`) |
@@ -49,19 +49,24 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 
 ## 使い方
 
-### 1. コンテナを起動する
+### 1. サーバーに配って起動する
 
 ```sh
-just up
+just ansible-setup
+just ansible-lgtm <環境>
 ```
 
-<http://localhost:13000> で Grafana が開きます (`just open`)。初回のユーザー名とパスワードはどちらも `admin` です。パスワードは `monitoring/.env` で変えます (見本は `monitoring/.env.example`)。
+`<環境>` は `ansible/inventories/` に作るディレクトリの名前です。先にサーバーのホスト名、アドレス、ポート、パスワードをファイルに書きます。書き方とサーバーでの操作は[監視の構成](./self-hosted.ja.md)にあります。
 
-止めるときは `just down` を使います。データは名前付きボリュームに残ります。`docker compose down -v` はデータごと消すので注意してください。
+Grafana は `http://<サーバー>:<Grafana のポート>` で開きます。ユーザー名は `admin` でパスワードは `ansible/secrets/<環境>.yaml` に書いた値です。
 
 ### 2. Claude Code から送る
 
-`~/.claude/settings.json` の `env` に次の設定を加えます。すべてのプロジェクトのテレメトリーが送られるようになります。
+```sh
+just ansible-client <環境>
+```
+
+Claude Code を使う端末の `~/.claude/settings.json` の `env` に次の設定が入ります。手で書いても同じです。すべてのプロジェクトのテレメトリーが送られるようになります。
 
 ```json
 {
@@ -72,7 +77,7 @@ just up
     "OTEL_LOGS_EXPORTER": "otlp",
     "OTEL_TRACES_EXPORTER": "otlp",
     "OTEL_EXPORTER_OTLP_PROTOCOL": "grpc",
-    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:14317",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://<サーバー>:<OTLP gRPC のポート>",
     "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE": "cumulative",
     "OTEL_LOG_TOOL_DETAILS": "1",
     "OTEL_METRICS_INCLUDE_REPOSITORY": "true"
@@ -98,7 +103,7 @@ Grafana の Dashboards から "Claude Code Usage" を開きます。ダッシュ
 | Tools and errors | ツールごとの失敗率と所要時間、API エラー (ステータス別)、止められたツール                                                                                |
 | Extensions       | サブエージェント (種類とモデル別)、フックの実行 (イベントと対象別)、MCP サーバーの接続                                                                   |
 
-画面からは保存できません。変えるときは `dashboards/claude-code.json` を編集します。数秒で反映されます。反映されないときは `just restart` を実行してください。
+画面からは保存できません。変えるときは `dashboards/claude-code.json` を編集して `just ansible-lgtm <環境>` でサーバーに配ります。
 
 ## ドキュメント
 

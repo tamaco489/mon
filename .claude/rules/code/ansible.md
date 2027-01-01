@@ -16,7 +16,7 @@
 
 ## インベントリ
 
-- 環境 (local、stg、prd) ごとにディレクトリを分ける (`inventories/<環境>/`)。1 つのファイルに全環境を入れない。
+- 環境 (stg、prd など) ごとにディレクトリを分ける (`inventories/<環境>/`)。1 つのファイルに全環境を入れない。
   - 本番の値や秘密がほかの環境の実行に混ざるため。
 - ホストは `hosts.yaml` に書き変数は `group_vars/<グループ>.yaml` に書く。インベントリ本体に変数を書かない。
   - 公式が `group_vars/` と `host_vars/` のファイルに分けるほうが堅牢と書くため。
@@ -135,14 +135,13 @@
 - 実行は `just ansible-setup` と `just ansible-lgtm <環境>` と `just ansible-check <環境>` と `just ansible-client <環境>` と `just ansible-client-check <環境>` から行う。静的検査は `just ansible-lint`。
 - プレイとタスクの `name` は英語の命令形にする。コメントと `fail_msg` は日本語で書く。
 - `ansible.cfg` には既定値と違う設定だけを書く。
-- Mac で試すときは `inventories/local/` (git の対象外) で配置先とポートと Compose のプロジェクト名を使い捨てにする。動いている `mon` に触れないため。
 
 ## 変えたあとの確認
 
 - `just ansible-lint` が通ること。CI (`.github/workflows/ci-ansible.yaml`) も同じ設定で検査する。
   - 検査の対象は `ansible/playbooks` と `ansible/roles` だけにする。`ansible/` 全体を渡すと git の対象外の `collections/` まで検査するため。
 - `just ansible-check <環境>` が通ること。コンテナの無いホストでも通るよう check mode ではコンテナの起動と待機を `when: not ansible_check_mode` で飛ばす。
-- `local` の環境で 2 回実行して 2 回目が `changed=0` になること。設定ファイルを変えたときは 1 回目にコンテナが作り直されること。
+- サーバーに配ったあとにもう一度実行して `changed=0` になること。設定ファイルを変えたときは 1 回目にコンテナが作り直されること。
 - 実行の出力に `DEPRECATION WARNING` が出ないこと。
 
 ## 出典
