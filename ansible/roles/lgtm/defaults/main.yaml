@@ -10,4 +10,10 @@ lgtm_otlp_grpc_port: 14317
 lgtm_otlp_http_port: 14318
 lgtm_grafana_port: 13000
 
+# OTLP HTTP だけ別のアドレスで開けるときに変える
+lgtm_otlp_http_bind_address: "{{ lgtm_bind_address }}"
+
+# 通知のリンクに使うホスト名
+lgtm_grafana_host: "{{ lgtm_bind_address }}"
+
 # lgtm_grafana_admin_password と lgtm_slack_webhook_url は秘密のため既定値を置かない (git の対象外のファイルで渡す)

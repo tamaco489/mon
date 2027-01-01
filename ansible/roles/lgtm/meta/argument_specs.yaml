@@ -27,6 +27,14 @@ argument_specs:
         type: int
         default: 13000
         description: Grafana のポート
+      lgtm_otlp_http_bind_address:
+        type: str
+        default: "{{ lgtm_bind_address }}"
+        description: OTLP HTTP を開けるアドレス。使わないときは 127.0.0.1 にしてホストの外に開けない
+      lgtm_grafana_host:
+        type: str
+        default: "{{ lgtm_bind_address }}"
+        description: 通知のリンクに使うホスト名
       lgtm_grafana_admin_password:
         type: str
         required: true
