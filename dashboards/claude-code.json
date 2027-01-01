@@ -286,13 +286,38 @@
                   "mode": "multi",
                   "sort": "desc"
                 },
-                "xField": "day"
+                "xField": "day",
+                "xTickLabelSpacing": 50
               },
               "fieldConfig": {
                 "defaults": {
                   "unit": "short"
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "day"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "regex",
+                            "options": {
+                              "pattern": "^\\d{4}-(\\d{2}-\\d{2})$",
+                              "result": {
+                                "index": 0,
+                                "text": "$1"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -613,7 +638,8 @@
                   "mode": "multi",
                   "sort": "desc"
                 },
-                "xField": "day"
+                "xField": "day",
+                "xTickLabelSpacing": 50
               },
               "fieldConfig": {
                 "defaults": {
@@ -624,7 +650,31 @@
                     "fixedColor": "blue"
                   }
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "day"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "regex",
+                            "options": {
+                              "pattern": "^\\d{4}-(\\d{2}-\\d{2})$",
+                              "result": {
+                                "index": 0,
+                                "text": "$1"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -1394,7 +1444,8 @@
                   "mode": "multi",
                   "sort": "desc"
                 },
-                "xField": "day"
+                "xField": "day",
+                "xTickLabelSpacing": 50
               },
               "fieldConfig": {
                 "defaults": {
@@ -1405,7 +1456,31 @@
                     "fixedColor": "blue"
                   }
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "day"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "regex",
+                            "options": {
+                              "pattern": "^\\d{4}-(\\d{2}-\\d{2})$",
+                              "result": {
+                                "index": 0,
+                                "text": "$1"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -1510,14 +1585,39 @@
                   "mode": "multi",
                   "sort": "desc"
                 },
-                "xField": "day"
+                "xField": "day",
+                "xTickLabelSpacing": 50
               },
               "fieldConfig": {
                 "defaults": {
                   "unit": "short",
                   "decimals": 0
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "day"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "regex",
+                            "options": {
+                              "pattern": "^\\d{4}-(\\d{2}-\\d{2})$",
+                              "result": {
+                                "index": 0,
+                                "text": "$1"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -1964,7 +2064,8 @@
                   "mode": "multi",
                   "sort": "desc"
                 },
-                "xField": "day"
+                "xField": "day",
+                "xTickLabelSpacing": 50
               },
               "fieldConfig": {
                 "defaults": {
@@ -2044,6 +2145,29 @@
                           "fixedColor": "red",
                           "mode": "fixed"
                         }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "day"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "regex",
+                            "options": {
+                              "pattern": "^\\d{4}-(\\d{2}-\\d{2})$",
+                              "result": {
+                                "index": 0,
+                                "text": "$1"
+                              }
+                            }
+                          }
+                        ]
                       }
                     ]
                   }
@@ -3491,7 +3615,8 @@
                   "mode": "multi",
                   "sort": "desc"
                 },
-                "xField": "day"
+                "xField": "day",
+                "xTickLabelSpacing": 50
               },
               "fieldConfig": {
                 "defaults": {
@@ -3601,6 +3726,29 @@
                           "mode": "fixed",
                           "fixedColor": "super-light-green"
                         }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "day"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "regex",
+                            "options": {
+                              "pattern": "^\\d{4}-(\\d{2}-\\d{2})$",
+                              "result": {
+                                "index": 0,
+                                "text": "$1"
+                              }
+                            }
+                          }
+                        ]
                       }
                     ]
                   }
@@ -3821,13 +3969,38 @@
                   "mode": "multi",
                   "sort": "desc"
                 },
-                "xField": "day"
+                "xField": "day",
+                "xTickLabelSpacing": 50
               },
               "fieldConfig": {
                 "defaults": {
                   "unit": "short"
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "day"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "regex",
+                            "options": {
+                              "pattern": "^\\d{4}-(\\d{2}-\\d{2})$",
+                              "result": {
+                                "index": 0,
+                                "text": "$1"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             }
           }
