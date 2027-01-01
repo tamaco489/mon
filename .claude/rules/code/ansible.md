@@ -2,7 +2,7 @@
 
 `ansible/` 配下の YAML と Jinja テンプレートに適用する。
 
-公式ドキュメント (ansible-core 2.19) と ansible-lint の規則から決めた。ansible-core 2.19.15 と ansible-lint 26.11.1 で動作も確かめた。出典は末尾にある。
+公式ドキュメント (ansible-core 2.22) と ansible-lint の規則から決めた。ansible-core 2.22.1 と ansible-lint 26.11.1 で動作も確かめた。出典は末尾にある。
 
 ## ファイルの置き方
 
@@ -46,6 +46,12 @@
 - ロールの引数は `meta/argument_specs.yaml` で検証する。型と必須を書き `default` は `defaults/main.yaml` と同じ値にする。
   - 検証のタスクがロールの先頭に自動で入るため `assert` で確かめない。
 - 秘密には既定値を置かず `required: true` と `no_log: true` で書く (`lgtm_grafana_admin_password`)。
+
+## 管理者の権限
+
+- ロールとプレイに `become` を書かない。sudo が要るホストではインベントリの `group_vars/<グループ>.yaml` に `ansible_become: true` を書く。
+  - 手元の端末に配るときは sudo が要らないため。
+- sudo のパスワードはファイルに書かず `--ask-become-pass` で入力する。
 
 ## タスクの書き方
 
@@ -151,6 +157,8 @@
 - [Re-using Ansible artifacts](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_reuse.html)
 - [Using collections in a playbook](https://docs.ansible.com/projects/ansible/latest/collections_guide/collections_using_playbooks.html)
 - [YAML Syntax](https://docs.ansible.com/projects/ansible/latest/reference_appendices/YAMLSyntax.html)
+- [ansible-core 2.22 の移行ガイド](https://docs.ansible.com/projects/ansible/latest/porting_guides/porting_guide_core_2.22.html)
+- [ansible-core 2.21 の移行ガイド](https://docs.ansible.com/projects/ansible/latest/porting_guides/porting_guide_core_2.21.html)
 - [ansible-core 2.20 の移行ガイド](https://docs.ansible.com/projects/ansible/latest/porting_guides/porting_guide_core_2.20.html)
 - [ansible-core 2.19 の移行ガイド](https://docs.ansible.com/projects/ansible/latest/porting_guides/porting_guide_core_2.19.html)
 - [ansible-core 2.18 の移行ガイド](https://docs.ansible.com/projects/ansible/latest/porting_guides/porting_guide_core_2.18.html)
