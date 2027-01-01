@@ -77,16 +77,17 @@ services:
       - ../dashboards:/etc/mon/dashboards:ro
 
 # ボリュームとネットワークの名前は Compose の既定だと <プロジェクト名>_<名前> で区切りが _ になるため明示する
+# プロジェクト名を変えて起動したときに別のデータを使うようプロジェクト名から作る
 volumes:
   prometheus-data:
-    name: mon-prometheus-data
+    name: ${COMPOSE_PROJECT_NAME}-prometheus-data
   loki-data:
-    name: mon-loki-data
+    name: ${COMPOSE_PROJECT_NAME}-loki-data
   tempo-data:
-    name: mon-tempo-data
+    name: ${COMPOSE_PROJECT_NAME}-tempo-data
   grafana-data:
-    name: mon-grafana-data
+    name: ${COMPOSE_PROJECT_NAME}-grafana-data
 
 networks:
   default:
-    name: mon-default
+    name: ${COMPOSE_PROJECT_NAME}-default
