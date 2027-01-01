@@ -1,4 +1,4 @@
-# インベントリの見本。環境ごとにディレクトリを作る (local、stg、prd)。
+# インベントリの見本。環境ごとにディレクトリを作る (stg、prd など)。
 # ホストはこのファイルに書き変数は group_vars/ のファイルに書く。
 # 秘密は ansible/secrets/<環境>.yaml に書く (lgtm_grafana_admin_password: ...)
 all:
@@ -6,7 +6,7 @@ all:
     # 受け側
     lgtm:
       hosts:
-        # Mac を相手にする場合は localhost にして接続を local にする
+        # 監視を動かすサーバーのホスト名
         monitor-stg.local:
     # 送る側
     claude_client:
