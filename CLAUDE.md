@@ -4,19 +4,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 概要
 
-Claude Code のテレメトリーを OTLP で受けて可視化するための検証環境。現在は第 1 段階で MacBook のローカルで試している。アプリケーションコードはなく実体は監視の Compose (`monitoring/`)、操作用の `justfile`、Grafana のダッシュボード (`dashboards/`)、Ansible (`ansible/`) と文書 (`docs/`)。ビルドとテストはなく検査は `ansible/` の静的検査 (CI の `ci-ansible`) だけ。
+Claude Code のテレメトリーを OTLP で受けて可視化するための環境。Ansible で別のサーバーに配って動かしている。手元の端末では動かさない。アプリケーションコードはなく実体は監視の Compose (`monitoring/`)、操作用の `justfile`、Grafana のダッシュボード (`dashboards/`)、Ansible (`ansible/`) と文書 (`docs/`)。ビルドとテストはなく検査は `ansible/` の静的検査 (CI の `ci-ansible`) だけ。
 
 ## コマンド
 
 ```sh
-just          # レシピの一覧
-just check    # monitoring/compose.yaml の構文チェック
-just up       # 起動して healthy になるまで待つ (compose.yaml の変更もこれで反映)
-just open     # Grafana をブラウザで開く
-just logs     # ログを追う
-just restart  # 再起動 (compose.yaml の変更は反映されない)
-just down     # 停止 (データは残る)
+just                              # レシピの一覧
+just check                        # monitoring/compose.yaml の構文チェック (起動はしない)
+just ansible-setup                # collection を入れる (初回だけ)
+just ansible-check <環境>         # サーバーを変更せずに差分だけ見る
+just ansible-lgtm <環境>          # サーバーに配って起動する (設定の変更もこれで反映)
+just ansible-client-check <環境>  # 送る側を変更せずに差分だけ見る
+just ansible-client <環境>        # 送る側の ~/.claude/settings.json を設定する
+just ansible-lint                 # ansible/ の静的検査
 ```
+
+sudo が要るサーバーには `just ansible-check` と `just ansible-lgtm` に `--ask-become-pass` を付ける。
 
 `docker compose down -v` は名前付きボリューム (`mon-prometheus-data` など) ごと蓄積データを消すので明示的に頼まれたときだけ使う。
 
@@ -28,15 +31,11 @@ Collector、Prometheus (メトリクス)、Loki (ログ)、Tempo (トレース)�
 Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 ```
 
-| ポート | 用途                                 |
-| ------ | ------------------------------------ |
-| 14317  | OTLP gRPC (Claude Code からの送り先) |
-| 14318  | OTLP HTTP                            |
-| 13000  | Grafana (<http://localhost:13000>)   |
+サーバーに開けるポートは OTLP gRPC (Claude Code からの送り先)、OTLP HTTP、Grafana の 3 つ。アドレスと番号は `ansible/inventories/<環境>/group_vars/lgtm.yaml` で決める (見本は `ansible/inventories/example/`)。
 
 送信側 (Claude Code) の設定は `~/.claude/settings.json` の `env` にある。実際の設定はこのリポジトリには含まれない。設定例は [docs/README.ja.md](docs/README.ja.md) にあり Ansible の `claude_client` ロールで配れる (`just ansible-client <環境>`)。
 
-`monitoring/` の構成と版は [docs/self-hosted.ja.md](docs/self-hosted.ja.md) にある。実際の値は git の対象外の `monitoring/.env` に書く (見本は `monitoring/.env.example`)。
+`monitoring/` の構成と版は [docs/self-hosted.ja.md](docs/self-hosted.ja.md) にある。実際の値は git の対象外の `ansible/inventories/<環境>/` と `ansible/secrets/<環境>.yaml` に書く。サーバーの `monitoring/.env` は Ansible が作るので手で編集しない。
 
 監視の構成を Ansible で配る playbook は `ansible/` にある (`just ansible-lgtm <環境>`。書き方は `.claude/rules/code/ansible.md`)。
 
@@ -65,7 +64,7 @@ Claude Code --OTLP--> Collector --> Prometheus / Loki / Tempo --> Grafana
 ## 守ること
 
 - イメージに `latest` は使わず版を固定する。
-- ポートは `127.0.0.1` にだけ開ける (同じネットワークのほかの端末から見えないようにするため)。
+- ポートはインベントリに書いたアドレスにだけ開ける。`0.0.0.0` にしない (関係のない端末から見えないようにするため)。
 - 永続データは名前付きボリュームに置く (`mon-prometheus-data` `mon-loki-data` `mon-tempo-data` `mon-grafana-data`)。
 - テレメトリーには `user_email` やアカウント ID が付く。リポジトリは公開なので JSON やスクリーンショットに含めない。
 - 作業用の一時ファイルは `tmp/` に置く (git の対象外)。

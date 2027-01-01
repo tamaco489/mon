@@ -21,13 +21,14 @@
 ## 編集のしかた
 
 - `dashboards/claude-code.json` を直接編集する。画面からは保存できない (`provider.yaml` の `allowUiUpdates: false`)。リポジトリの JSON を正とする。
-- 既存のファイルの編集は数秒で反映される。反映されないときは `just restart` を実行する。
-  - ファイルを新しく足したときは反映されず再起動が要る。
-  - `dashboards/` のないコミットに切り替えて戻すとフォルダーが作り直されてコンテナから見えなくなるため。
+- 編集した JSON は `just ansible-lgtm <環境>` でサーバーに配ると反映される。ファイルが変わるとコンテナも作り直される。
+  - ファイルを新しく足したときは `ansible/roles/lgtm/tasks/main.yaml` のコピーの一覧にも足す。
 - 新しいパネルの書き方が分からないときは、使い捨ての Grafana で画面から作って API で取り出す。
   - `GET /apis/dashboard.grafana.app/v2/namespaces/default/dashboards/<uid>` で v2 の JSON が返る。v1 のファイルを読み込ませて取り出すと v2 に変換される。
   - 取り出した JSON から `metadata` を `name` だけにして `apiVersion` と `kind` と `spec` を残す。
-- 使い捨ての Grafana は `tmp/` に置いた JSON をマウントして別のポートで動かす。Docker のネットワーク `mon-default` につなげば実データで確かめられる。
+- 使い捨ての Grafana は `tmp/` に置いた JSON をマウントして別のポートで動かす。データは使い捨ての Loki にダミーデータを入れて確かめる。
+  - Loki は古い日付のログを既定で拒否する。過去の日付を入れるときは試験用の設定だけ `reject_old_samples: false` にする。
+  - 入れたあとに `POST /flush` を実行する。実行するまで過去の日付のログが検索に出ないことがあるため。
   - 動かしたコンテナは確認が終わったら止める。
 
 ## クエリの書き方
