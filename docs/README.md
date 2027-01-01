@@ -43,7 +43,7 @@ The container image is pinned in `monitoring/compose.yaml` and the Ansible tools
 | grafana/otel-lgtm | 0.43.0  | The reference for the versions of each component (this image itself is not run)                |
 | just              | 1.46.0  | Task recipes (`just up`, `just down`, ...; run `just` alone to list them)                      |
 | uv                | 0.9.26  | Runs the Ansible tools at a given version (`uvx`)                                              |
-| ansible-core      | 2.19.15 | Ansible, which deploys the individual setup (pinned in `ansible/requirements.txt`)             |
+| ansible-core      | 2.22.1  | Ansible, which deploys the individual setup (pinned in `ansible/requirements.txt`)             |
 | community.docker  | 5.4.2   | The collection that drives Docker Compose from Ansible (pinned in `ansible/requirements.yaml`) |
 | ansible-lint      | 26.11.1 | Static checks of `ansible/` (pinned; `just ansible-lint` and CI)                               |
 

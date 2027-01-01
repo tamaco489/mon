@@ -3,3 +3,9 @@ lgtm_bind_address: 192.0.2.10
 lgtm_otlp_grpc_port: 4317
 lgtm_otlp_http_port: 4318
 lgtm_grafana_port: 3000
+# Claude Code は gRPC で送るため OTLP HTTP はホストの外に開けない
+lgtm_otlp_http_bind_address: 127.0.0.1
+# 通知のリンクに使うホスト名
+lgtm_grafana_host: monitor-stg.local
+# 配置先の作成と Docker の操作に sudo を使う。実行するときに --ask-become-pass を付ける
+ansible_become: true
