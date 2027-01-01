@@ -4,7 +4,7 @@
 
 ## About this repository
 
-A sandbox for receiving Claude Code telemetry locally and visualizing it in Grafana.
+A repository for receiving Claude Code telemetry on your own server and visualizing it in Grafana.
 
 Claude Code can send metrics, logs (events) and traces in the OpenTelemetry format. This repository runs everything needed to receive, store and display them as five containers with Docker Compose.
 
@@ -17,7 +17,7 @@ References:
 - [Claude Code monitoring (official)](https://code.claude.com/docs/en/monitoring-usage)
 - [grafana/otel-lgtm (GitHub)](https://github.com/grafana/docker-otel-lgtm)
 
-This is currently phase 1, which runs entirely on one MacBook. Phase 2 will move it to a dedicated machine.
+The monitoring containers run on a dedicated server, separate from the machine where Claude Code is used. They are deployed to the server with Ansible.
 
 ## Goals
 
@@ -27,7 +27,7 @@ This is currently phase 1, which runs entirely on one MacBook. Phase 2 will move
 
 ## Out of scope
 
-- Use by several people or from several machines. Ports are open only on `127.0.0.1`
+- Use by several people or from several machines. The dashboard does not separate users or machines
 - Long-term storage and backups
 - Checking bills. The cost shown is an estimate calculated by Claude Code and may differ from the actual charge
 
@@ -41,7 +41,7 @@ The container image is pinned in `monitoring/compose.yaml` and the Ansible tools
 | Docker            | 29.8.2  | Running the container                                                                          |
 | Docker Compose    | 5.5.0   | Defining the containers (`monitoring/compose.yaml`)                                            |
 | grafana/otel-lgtm | 0.43.0  | The reference for the versions of each component (this image itself is not run)                |
-| just              | 1.46.0  | Task recipes (`just up`, `just down`, ...; run `just` alone to list them)                      |
+| just              | 1.46.0  | Task recipes (`just ansible-lgtm`, ...; run `just` alone to list them)                         |
 | uv                | 0.9.26  | Runs the Ansible tools at a given version (`uvx`)                                              |
 | ansible-core      | 2.22.1  | Ansible, which deploys the individual setup (pinned in `ansible/requirements.txt`)             |
 | community.docker  | 5.4.2   | The collection that drives Docker Compose from Ansible (pinned in `ansible/requirements.yaml`) |
@@ -49,19 +49,24 @@ The container image is pinned in `monitoring/compose.yaml` and the Ansible tools
 
 ## Usage
 
-### 1. Start the containers
+### 1. Deploy to the server and start
 
 ```sh
-just up
+just ansible-setup
+just ansible-lgtm <env>
 ```
 
-Grafana opens at <http://localhost:13000> (`just open`). The initial username and password are both `admin`. Set the password in `monitoring/.env` (see `monitoring/.env.example`).
+`<env>` is the name of a directory you create in `ansible/inventories/`. Write the server's host name, address, ports and password in files first. See [Monitoring stack](./self-hosted.md) for how to write them and how to operate the server.
 
-Use `just down` to stop it. The data stays in named volumes. Be careful with `docker compose down -v`, which deletes the data as well.
+Grafana opens at `http://<server>:<Grafana port>`. The username is `admin` and the password is the value written in `ansible/secrets/<env>.yaml`.
 
 ### 2. Send telemetry from Claude Code
 
-Add the following to `env` in `~/.claude/settings.json`. Telemetry from all of your projects will then be sent.
+```sh
+just ansible-client <env>
+```
+
+This adds the following to `env` in `~/.claude/settings.json` on the machine where Claude Code is used. Writing it by hand has the same effect. Telemetry from all of your projects will then be sent.
 
 ```json
 {
@@ -72,7 +77,7 @@ Add the following to `env` in `~/.claude/settings.json`. Telemetry from all of y
     "OTEL_LOGS_EXPORTER": "otlp",
     "OTEL_TRACES_EXPORTER": "otlp",
     "OTEL_EXPORTER_OTLP_PROTOCOL": "grpc",
-    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:14317",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://<server>:<OTLP gRPC port>",
     "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE": "cumulative",
     "OTEL_LOG_TOOL_DETAILS": "1",
     "OTEL_METRICS_INCLUDE_REPOSITORY": "true"
@@ -98,7 +103,7 @@ Open "Claude Code Usage" from Dashboards in Grafana. The dashboard name and tab 
 | Tools and errors | Failure rate and duration per tool, API errors by status, blocked tools                                                                                                     |
 | Extensions       | Subagents by type and model, hook runs by event and target, MCP server connections                                                                                          |
 
-The dashboard cannot be saved from the Grafana UI. To change it, edit `dashboards/claude-code.json`; changes appear within seconds. If they do not, run `just restart`.
+The dashboard cannot be saved from the Grafana UI. To change it, edit `dashboards/claude-code.json` and deploy it to the server with `just ansible-lgtm <env>`.
 
 ## Documents
 
